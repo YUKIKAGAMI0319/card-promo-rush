@@ -13,10 +13,20 @@
       "registrationUrl": "https://ezweb.easycard.com.tw/Event01/JCBMainServlet",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1, 11, 21],
+      "daysOfMonth": [
+        1,
+        11,
+        21
+      ],
       "hour": 9,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "yearly",
       "maxQuota": 3,
       "notes": "開搶前準備：1. JCB 信用卡卡號前 6 碼與後 4 碼；2. 悠遊卡 16 碼外顯卡號 PID；3. 網頁圖片驗證碼。每月 1、11、21 日 09:00 分三梯次開放（每波限量 12,500 卡，每月總限量 37,500 卡），活動至 2026/12/31 止。",
@@ -32,10 +42,18 @@
       "registrationUrl": "https://www.specialoffers.jcb/zh-tw/services/dining-food/starbucks2026/",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 10,
       "minute": 30,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先完成 JCB 優惠網站 Email 帳號驗證與綁卡（1 日圓預授權驗證）；2. 備妥 JCB 實體卡。限直接使用實體 JCB 晶緻以上卡結帳，行動支付不適用，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -50,10 +68,18 @@
       "registrationUrl": "https://www.specialoffers.jcb/zh-tw/services/dining-food/koreanfood2026/",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 14,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 JCB 優惠帳號並完成綁卡驗證；2. 搶得序號後須於效期內至合作韓系餐廳刷實體 JCB 晶緻以上卡折抵，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -68,10 +94,18 @@
       "registrationUrl": "https://www.specialoffers.jcb/zh-tw/services/dining-food/japanesefood2026/",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 JCB 優惠帳號並確認已綁定實體 JCB 卡；2. 搶得序號後須於效期內至壽司郎、彌生軒、CoCo 壹番屋等合作門市刷實體 JCB 卡折抵，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -88,7 +122,11 @@
       "onceDate": "2026-12-10",
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 確認欲刷卡之台灣發行 JCB 信用卡卡號（須以同一張卡登錄與消費）；2. 至 JCB Now on JAPAN 活動頁完成事前線上登錄（限 12,000 卡，額滿即止）；3. 須於日本三越伊勢丹實體店面累積消費滿 50,000 日圓（含稅），活動至 2026/12/31 止。",
@@ -97,6 +135,9 @@
     {
       "id": "tpl-cube-wed",
       "bankName": "國泰世華",
+      "cardKeywords": [
+        "CUBE"
+      ],
       "tag": "國泰 CUBE 週三領券",
       "title": "國泰世華 CUBE 小樹購週三卡友日現折與 App 領券",
       "rewardSummary": "每週三於小樹購刷 CUBE 卡滿千輸入當週序號現折 $100（最高 10% 現折），搭配玩數位最高 3.3% 小樹點",
@@ -105,9 +146,37 @@
       "dayOfWeek": 3,
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [15, 5, 1, 0],
+      "reminderOffsets": [
+        15,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 開啟國泰世華 CUBE App 確認權益已切換至「玩數位」；2. 查詢當週小樹購週三卡友日折價券序號；3. 官網一般活動登錄需備妥正卡人身分證字號與出生年月日。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-cube-1216-momo",
+      "bankName": "國泰世華",
+      "tag": "國泰 12/16 momo 雙12登錄",
+      "title": "國泰世華 momo 購物網雙12嘉年華單筆滿額限量登錄",
+      "rewardSummary": "2026/12/16 16:00 開放登錄（限量 2,500 名），momo 單筆滿 $6,000 贈 300 點、滿 $20,000 贈 1,500 點小樹點",
+      "registrationUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/momo202612_2",
+      "scheduleType": "once",
+      "onceDate": "2026-12-16",
+      "hour": 16,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日，或預先登入「國泰優惠 CUBE Rewards App」；2. 確認消費當日 CUBE 卡權益已切換為「玩數位」可再享最高 3.3% 回饋；3. 12/14 16:00 另有 12/10–12/13 單筆滿 3 萬贈 3,000 點場（限量 700 名），12/15 15:00 另有雙12滿 5 萬加碼 1,000 mo點場（限量 300 名）。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -115,16 +184,22 @@
       "bankName": "國泰世華",
       "tag": "國泰 12/17 網購登錄",
       "title": "國泰世華 12 月 PChome / 蝦皮雙12 滿額限量登錄",
-      "rewardSummary": "2026/12/17 15:00 PChome 滿額登錄（限量 1,500 名，最高贈 1,500 小樹點）；16:00 蝦皮雙12 登錄（限量 1,000 名，滿 3 萬贈 $3,000）",
-      "registrationUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping",
+      "rewardSummary": "2026/12/17 15:00 PChome 雙12滿額登錄（限量 1,500 名，滿 6 千贈 300 / 滿 2 萬贈 1,500 小樹點）；16:00 蝦皮雙12 登錄（限量 1,000 名，滿 3 萬贈 $3,000）",
+      "registrationUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/pchomeonline202612_1",
       "scheduleType": "once",
       "onceDate": "2026-12-17",
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
-      "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日，或預先登入「國泰優惠 CUBE Rewards App」；2. 先確認消費當日 CUBE 卡權益已切換為「玩數位」；3. 15:00 先搶 PChome 登錄，16:00 續搶蝦皮雙12 登錄。",
+      "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日，或預先登入「國泰優惠 CUBE Rewards App」；2. 先確認消費當日 CUBE 卡權益已切換為「玩數位」；3. 15:00 先至 PChome 活動頁登錄搶 1,500 名（12/09–12/12 消費適用），16:00 續至國泰官網或 CUBE App 搶蝦皮雙12登錄。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -138,7 +213,13 @@
       "dayOfWeek": 1,
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先於全支付 App 綁定玉山 Unicard 或玉山信用卡；2. 備妥待繳帳單或條碼。本活動為每週一 00:00 起依交易順序搶限量額度，不需網頁登錄，建議準時繳費，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -154,9 +235,37 @@
       "dayOfWeek": 5,
       "hour": 12,
       "minute": 0,
-      "reminderOffsets": [15, 5, 1, 0],
+      "reminderOffsets": [
+        15,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 開啟玉山 Wallet App 確認登入狀態與 Unicard 方案（簡單選/任意選/UP選）；2. 週五旅遊優惠券需於 Trip.com App 頁面領碼並以玉山 Wallet 結帳；3. 官網一般登錄活動需備妥正卡人身分證字號與民國出生年月日。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-esun-pchome-1216",
+      "bankName": "玉山銀行",
+      "tag": "玉山 12/16 PChome 雙12登錄",
+      "title": "玉山信用卡 PChome 雙12高額分期與全月網購限量登錄",
+      "rewardSummary": "2026/12/16 14:00 開放登錄（限量 600 名），12/9–12/13 於 PChome 單筆分期滿 $38,000 贈 3,000 點玉山 e point（搭全月累積最高 $5,000）",
+      "registrationUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/discount/shopInfo?sno=2006_12",
+      "scheduleType": "once",
+      "onceDate": "2026-12-16",
+      "hour": 14,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號、民國出生年月日，且正附卡皆須下載並註冊「玉山 Wallet App」；2. 12/16 14:00 搶活動二高額分期（600 名），12/17 14:00 續開活動一（滿 1 萬贈 700 / 分期滿 2.2 萬贈 1,700，1,500 名），12/29 14:00 及 12/31 14:00 另有會員日與全月累積分期加碼。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -170,10 +279,62 @@
       "onceDate": "2026-12-16",
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 預先於玉山行動銀行 / 玉山 Wallet 首次開通「支付碳帳戶」功能；2. 備妥正卡人身分證字號與民國出生年月日及動態驗證碼，於 12/16 15:00 準時前往活動頁面登錄（與開通最高 15% 活動擇一參加）。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-esun-taobao-1223",
+      "bankName": "玉山銀行",
+      "tag": "玉山 12/23 淘寶雙12登錄",
+      "title": "玉山信用卡淘寶網 12 月雙12滿額最高 4,185 元回饋登錄",
+      "rewardSummary": "2026/12/23 13:00 開放雙12年終場登錄（限量 500 名），12/4–12/13 淘寶單筆滿 $33,000 贈 1,000 點 e point（12/28 13:00 另有全月場限量 2,000 名）",
+      "registrationUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/discount/shopInfo?sno=2021_12",
+      "scheduleType": "once",
+      "onceDate": "2026-12-23",
+      "hour": 13,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 下載並註冊「玉山 Wallet App」，備妥正卡人身分證字號與民國出生年月日；2. 12/23 13:00 搶雙12年終場（單筆滿 33,000 贈 1,000 點，500 名），12/28 13:00 記得再搶全月活動（單筆滿 2,500 累積滿 1.5 萬享 6% 最高 1,700 點，2,000 名），搭配 Unicard UP 選最高享 4,185 元回饋。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-esun-travel-1223",
+      "bankName": "玉山銀行",
+      "tag": "玉山 12/23 秋冬旅遊登錄",
+      "title": "玉山信用卡 2026 秋冬旅遊指定旅行社滿額最高 4,000 元登錄",
+      "rewardSummary": "2026/12/23 17:00 開放 12 月滿額禮登錄（限量 1,600 名），Q4 於精選 40 家旅行社/航空/訂房平台累積滿 3/5/9 萬贈 500/1,000/2,000 點（12/30 15:00 另有滿 20 萬加碼禮）",
+      "registrationUrl": "https://event.esunbank.com.tw/credit/travel-campaign/index.html",
+      "scheduleType": "once",
+      "onceDate": "2026-12-23",
+      "hour": 17,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號與民國出生年月日（於玉山官網或玉山 Wallet 登錄）；2. 若 10 月或 11 月已成功登錄滿額禮則無須重複登錄；3. 累積達 20 萬元者請於 12/30 15:00 續搶 2,000 元好禮即享券加碼禮（總限量 660 名），限新台幣結帳且不含第三方支付。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -185,10 +346,16 @@
       "registrationUrl": "https://event.esunbank.com.tw/credit/travel/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 9,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 民國出生年月日；3. 網頁動態驗證碼。活動一（亞太地區）與活動二（歐美紐澳）需分別登錄，於 2027/02/28 前完成正卡登錄即可累積。",
@@ -203,10 +370,18 @@
       "registrationUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/icash-card",
       "scheduleType": "monthly",
       "dayOfMonth": 15,
-      "daysOfMonth": [15],
+      "daysOfMonth": [
+        15
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入玉山 Wallet App 或備妥正卡人身分證字號與民國出生年月日；2. 7-ELEVEN 6%（月上限 200 點）適用玉山 icash 聯名卡及 U Bear 卡；3. Mia C'bon / 萬家福量販 5% 適用玉山全信用卡（每月 10 日後週五至週日消費，15 日 10:00 搶 1,200 名），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -214,16 +389,27 @@
     {
       "id": "tpl-fubon-costco-1",
       "bankName": "台北富邦",
+      "cardKeywords": [
+        "Costco"
+      ],
       "tag": "富邦 Costco 每月 1 日登錄",
       "title": "富邦 Costco 聯名卡海外實體 5% / 旅遊 3% 與雙鐵 8% 登錄",
       "rewardSummary": "每月 1 日 00:00 開放登錄（每月限量 50,000 名），享精選海外 5%、指定航空旅遊 3% 及高鐵台鐵最高 8% 回饋",
       "registrationUrl": "https://www.fubon.com/banking/event/credit_card/20170718A/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 先登入 Fubon+ 台北富邦行動銀行 App（優惠 -> 活動登錄）或備妥富邦網銀會員帳密與正卡人身分證字號；2. 雙鐵購票與海外旅遊加碼均於每月 1 日 00:00 開放當月登錄，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -231,16 +417,30 @@
     {
       "id": "tpl-fubon-j-18",
       "bankName": "台北富邦",
+      "cardKeywords": [
+        "J 卡",
+        "J Cash",
+        "J POINTS",
+        "JU 卡"
+      ],
       "tag": "富邦 J 卡 18 日交通卡 +7%",
       "title": "富邦 J 卡日本三大交通卡儲值加碼 7% 限量登錄",
       "rewardSummary": "每月 18 日 16:00 開放登錄（每月限量 10,000 名），綁定 Apple Pay 儲值 Suica / PASMO / ICOCA 加碼 7%",
       "registrationUrl": "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=D000275",
       "scheduleType": "monthly",
       "dayOfMonth": 18,
-      "daysOfMonth": [18],
+      "daysOfMonth": [
+        18
+      ],
       "hour": 16,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號、生日及 Fubon+ App 登入狀態；2. 確認為 J 卡（JCB/VISA）正卡；3. 本活動每季僅需成功登錄一次即享當季資格，12 月場次於 12/18 16:00 開放。",
       "verifiedAt": "2026-12-05"
@@ -248,16 +448,30 @@
     {
       "id": "tpl-fubon-j-19",
       "bankName": "台北富邦",
+      "cardKeywords": [
+        "J 卡",
+        "J Cash",
+        "J POINTS",
+        "JU 卡"
+      ],
       "tag": "富邦 J 卡 19 日亞洲 +5%",
       "title": "富邦 J 卡亞洲精選地區消費加碼 5% 限量登錄",
       "rewardSummary": "每月 19 日 16:00 開放登錄（每月限量 10,000 名），中港澳新馬越消費滿額享加碼回饋",
       "registrationUrl": "https://www.fubon.com/banking/event/credit_card/20170718A/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 19,
-      "daysOfMonth": [19],
+      "daysOfMonth": [
+        19
+      ],
       "hour": 16,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 Fubon+ 行動銀行 App 或準備正卡人身分證字號；2. 12 月場次於 12/19 16:00 開放（限量 10,000 名），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -265,16 +479,30 @@
     {
       "id": "tpl-fubon-j-20",
       "bankName": "台北富邦",
+      "cardKeywords": [
+        "J 卡",
+        "J Cash",
+        "J POINTS",
+        "JU 卡"
+      ],
       "tag": "富邦 J 卡 20 日日韓泰 6%",
       "title": "富邦 J 卡日韓泰實體消費最高 6% 限量登錄",
       "rewardSummary": "每月 20 日 16:00 開放登錄（每月限量 20,000 名），日韓泰實體單筆滿台幣 $1,000 加碼 3%（合計最高 6%）",
       "registrationUrl": "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=D000217",
       "scheduleType": "monthly",
       "dayOfMonth": 20,
-      "daysOfMonth": [20],
+      "daysOfMonth": [
+        20
+      ],
       "hour": 16,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 Fubon+ 行動銀行 App 或備妥身分證字號；2. 本活動每季僅需登錄一次即符合當季資格，12 月梯次於 12/20 16:00 開放（限量 20,000 名）。",
       "verifiedAt": "2026-12-05"
@@ -288,10 +516,18 @@
       "registrationUrl": "https://cardweb.ubot.com.tw/register_extra",
       "scheduleType": "monthly",
       "dayOfMonth": 10,
-      "daysOfMonth": [10],
+      "daysOfMonth": [
+        10
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日；3. 圖形驗證碼。登錄路徑：限時登錄活動專區 -> 其他平台 -> Uber Eats、foodpanda，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -299,18 +535,52 @@
     {
       "id": "tpl-ubot-15",
       "bankName": "聯邦銀行",
+      "cardKeywords": [
+        "吉鶴"
+      ],
       "tag": "聯邦吉鶴卡 15 號加碼",
       "title": "聯邦吉鶴卡每月 15 號滿額 2% 與日本交通卡 1.5% 登錄",
       "rewardSummary": "每月 15 日 10:00 開放登錄：國內滿 2 萬加碼 2%（月上限 $600，限量 20,000 名）與日本三大交通卡儲值 1.5%（限量 10,000 名）",
       "registrationUrl": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
       "scheduleType": "monthly",
       "dayOfMonth": 15,
-      "daysOfMonth": [15],
+      "daysOfMonth": [
+        15
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日；3. 圖形驗證碼。吉鶴卡國內滿額加碼與日本 Suica/ICOCA/PASMO 儲值及 Apple Pay 加碼均於每月 15 日 10:00 開放登錄。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-ubot-shopee-1215",
+      "bankName": "聯邦銀行",
+      "tag": "聯邦 12/15 蝦皮雙12登錄",
+      "title": "聯邦信用卡 12 月蝦皮 12.12 狂歡生日慶分期滿額登錄",
+      "rewardSummary": "2026/12/15 15:00 開放分期滿額登錄：分期滿 $10,000 送 $1,000（限量 200 名）、滿 $25,000 送 $2,500（限量 100 名）；12/17、12/23、12/29 15:00 續開其他門檻",
+      "registrationUrl": "https://activity.ubot.com.tw/aws_act/2026/20261201shopee/index.htm",
+      "scheduleType": "once",
+      "onceDate": "2026-12-15",
+      "hour": 15,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號、出生年月日與圖形驗證碼；2. 12/15 15:00 先搶分期滿 1 萬/2.5 萬名額，12/17 15:00 開放單筆滿 $1,200 送 $100（限量 2,000 名），12/23 15:00 開放累積滿 $6,000 送 $300（500 名），12/29 15:00 開放累積滿 $15,000 送 $800（1,000 名）。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -324,7 +594,13 @@
       "onceDate": "2026-12-17",
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日；3. 網頁圖形驗證碼。另單筆滿 $3,000 享 95 折現折（限量 300 名），建議 12/17 15:00 準時進入限時登錄專區搶名額。",
@@ -333,16 +609,25 @@
     {
       "id": "tpl-taishin-richart-1",
       "bankName": "台新銀行",
+      "cardKeywords": [
+        "Richart"
+      ],
       "tag": "台新 Richart 領券 8%",
       "title": "台新 Richart 卡 Richart Life App 每月領券加碼最高 8%",
       "rewardSummary": "透過 Richart Life App 領取 LINE Pay 券最高 3.8%、保費新戶券最高 8% 與各檔期指定加碼券",
       "registrationUrl": "https://mkp.taishinbank.com.tw/s/2025/RichartCard_2025/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 手機下載並登入「Richart Life App」領取專屬優惠券；2. 確認已設定台新帳戶（含 Richart 數位帳戶）自動扣繳信用卡款；3. 一般官網登錄活動需備妥正卡人身分證字號與出生年月日，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -356,10 +641,18 @@
       "registrationUrl": "https://www.icashpay.com.tw/advertMessage/view/id/2375",
       "scheduleType": "monthly",
       "dayOfMonth": 25,
-      "daysOfMonth": [25],
+      "daysOfMonth": [
+        25
+      ],
       "hour": 11,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 icash Pay App（活動登錄專區）；2. 確認當月以 icash Pay 綁定台新信用卡於適用通路累計消費滿 NT$5,000（不含 7-ELEVEN 實體門市）；3. 每月 25 日 11:00 準時搶 500 名，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -367,16 +660,25 @@
     {
       "id": "tpl-ctbc-jcb-1",
       "bankName": "中國信託",
+      "requiredNetwork": "JCB",
       "tag": "中信 JCB 1 號加值 10%",
       "title": "中國信託銀行卡 / 漢神百貨卡 (JCB) 悠遊自動加值 10% 登錄",
       "rewardSummary": "每月 1 日 00:00 開放限量登錄，中信銀行卡 (JCB) 與漢神卡 (JCB) 悠遊自動加值享 10% 回饋（月上限 $500）",
       "registrationUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_discount/cc_discount_register.html",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號或中信行動銀行 App 登入；2. 確認持有中信銀行 JCB 卡或中信漢神 JCB 聯名卡；3. 每月 1 日 00:00 準時至中信優惠活動登錄專區搶登，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -384,16 +686,28 @@
     {
       "id": "tpl-ctbc-linepay-visa-6",
       "bankName": "中國信託",
+      "requiredNetwork": "VISA",
+      "cardKeywords": [
+        "LINE Pay"
+      ],
       "tag": "中信 LINE Pay VISA 6 日",
       "title": "中信 LINE Pay VISA 卡每月 6 日指定通路 5% 限量登錄",
       "rewardSummary": "每月 6 日 10:00 開放限量登錄，限以中信 LINE Pay VISA 卡於指定通路消費享 5% 回饋",
       "registrationUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 6,
-      "daysOfMonth": [6],
+      "daysOfMonth": [
+        6
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 預先登入中國信託行動銀行 App 或官網活動登錄頁；3. 本活動限 LINE Pay VISA 信用卡，每月 6 日 10:00 準時開搶，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -401,16 +715,28 @@
     {
       "id": "tpl-ctbc-linepay-jcb-6",
       "bankName": "中國信託",
+      "requiredNetwork": "JCB",
+      "cardKeywords": [
+        "LINE Pay"
+      ],
       "tag": "中信 LINE Pay JCB 6 日",
       "title": "中信 LINE Pay JCB 卡每月 6 日指定通路 10% 限量登錄",
       "rewardSummary": "每月 6 日 13:00 開放限量登錄，限以中信 LINE Pay JCB 卡於指定通路消費享 10% 回饋",
       "registrationUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 6,
-      "daysOfMonth": [6],
+      "daysOfMonth": [
+        6
+      ],
       "hour": 13,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 預先登入中國信託行動銀行 App 或官網活動登錄頁；3. 本活動限 LINE Pay JCB 信用卡，每月 6 日 13:00 開放搶登，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -418,6 +744,9 @@
     {
       "id": "tpl-ctbc-uniopen-yahoo-1220",
       "bankName": "中國信託",
+      "cardKeywords": [
+        "uniopen"
+      ],
       "tag": "中信 uniopen 12/20 Yahoo",
       "title": "中信 uniopen 聯名卡 Yahoo 購物滿萬贈 600 點 OPENPOINT 登錄",
       "rewardSummary": "2026/12/20 15:00 開放登錄（每月限量 250 名），單筆消費滿 $10,000 贈 600 點 OPENPOINT",
@@ -426,7 +755,13 @@
       "onceDate": "2026-12-20",
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 預先登入 Yahoo 購物中心會員帳號；2. 確認使用中信 uniopen 聯名卡單筆消費滿 NT$10,000；3. 每會員限回饋一次，12/20 15:00 於 Yahoo 購物中心活動頁準時開搶。",
@@ -435,16 +770,25 @@
     {
       "id": "tpl-ctbc-uniopen-icash-1",
       "bankName": "中國信託",
+      "cardKeywords": [
+        "uniopen"
+      ],
       "tag": "中信 uniopen 1 日加值 10%",
       "title": "中信 uniopen 聯名卡 icash2.0 自動加值 10% 每月登錄",
       "rewardSummary": "每月 1 日 00:00 起開放當月登錄（每月總回饋上限 25 萬點），icash2.0 自動加值享 10% OPENPOINT（每戶月上限 50 點）",
       "registrationUrl": "https://www.icash.com.tw/Home/NewsDetail/?ID=12880",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 先登入 icash Pay 會員帳號於愛金卡官網完成當月活動登錄；2. 確認使用中信 uniopen 聯名卡 icash2.0 功能進行自動加值（可用於超商消費與繳稅繳費）；3. 登錄不限名額但每月總回饋上限 25 萬點依自動加值時序贈完為止，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -458,10 +802,18 @@
       "registrationUrl": "https://mma.sinopac.com/SinoCard/Activity/Register",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 12,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 永豐銀行 MMA 網銀 / 大咖 DACARD App 登入帳號或正卡人身分證字號；2. 備妥待繳帳單與圖形驗證碼，每月 1 日 12:00 準時登錄。",
       "verifiedAt": "2026-12-05"
@@ -475,10 +827,18 @@
       "registrationUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/discount/306230598.html",
       "scheduleType": "monthly",
       "dayOfMonth": 15,
-      "daysOfMonth": [15],
+      "daysOfMonth": [
+        15
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與 MMA / 大咖 DACARD App 登入狀態；2. 備妥網頁圖形驗證碼；3. 12 月梯次於 12/15 15:00 開放 2,000 名，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -492,10 +852,18 @@
       "registrationUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/discount/814407078.html",
       "scheduleType": "monthly",
       "dayOfMonth": 15,
-      "daysOfMonth": [15],
+      "daysOfMonth": [
+        15
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與 MMA 網銀 / 大咖 App 帳號；2. 當月壽星另有「海外餐廳加碼 10%」同日 15:00 開放 1,000 名，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -503,6 +871,10 @@
     {
       "id": "tpl-sinopac-mitsui-1221",
       "bankName": "永豐銀行",
+      "cardKeywords": [
+        "MITSUI",
+        "三井"
+      ],
       "tag": "永豐三井卡 12/21 Q4 登錄",
       "title": "永豐 MITSUI OUTLET PARK 聯名卡 Q4 日韓泰滿額加碼 2%",
       "rewardSummary": "2026/12/21 10:00 開放第四季登錄（限量 3,000 名），日韓泰實體消費每季滿 3 萬加碼 2% 回饋",
@@ -511,7 +883,13 @@
       "onceDate": "2026-12-21",
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日（或預先登入永豐 MMA 金融交易網）；2. 網頁圖形驗證碼；3. 點擊網址即可直達第四季活動代碼 XH66 登錄頁。",
@@ -526,10 +904,16 @@
       "registrationUrl": "https://www.dbs.com.tw/personal-zh/cards/offers/2026q3atl/index.html",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先安裝並登入「星展 Card+ 信用卡數位服務 App」；2. 進入 App 下方「更多 -> 活動登錄」勾選星願集刷活動；3. 活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -545,10 +929,39 @@
       "onceDate": "2026-12-24",
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 預先登入「星展 Card+ 信用卡數位服務 App」進入「活動登錄」頁面；2. 確認當月商店分期消費金額已達門檻；3. 12/24 15:00 準時勾選 12 月分期活動並送出。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-dbs-sub-1228",
+      "bankName": "星展銀行",
+      "tag": "星展 12/28 數位訂閱 15%",
+      "title": "星展信用卡數位訂閱生活圈 AI 與影音首綁最高 15% 登錄",
+      "rewardSummary": "2026/12/28 15:00 開放 12 月登錄（限量 3,000 名），首綁 ChatGPT、Gemini、Claude、Netflix 等 1 家享 10%、2 家以上享 15%（上限 $150）",
+      "registrationUrl": "https://www.dbs.com.tw/personal-zh/cards/offers/subscription/index.html",
+      "scheduleType": "once",
+      "onceDate": "2026-12-28",
+      "hour": 15,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 預先登入「星展 Card+ 信用卡數位服務」App 準備搶登；2. 適用前六個月（2026/5/1–10/31）未曾以任何星展卡扣款之首綁訂閱（AI：ChatGPT/Gemini/Claude/Perplexity；生產力：Canva/Notion；娛樂：Netflix/Disney+/YouTube Premium/CATCHPLAY/Spotify/KKBOX）；3. 注意若透過 Apple 統一請款僅認列一家，直接官網綁卡可分開計算，傳說對決聯名卡不適用。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -560,10 +973,18 @@
       "registrationUrl": "https://shop.hsbc.com.tw/mipp/",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入滙豐信用卡網路服務或 HSBC Card+ App；2. 備妥正卡人身分證字號與手機簡訊動態密碼；3. 商店分期與加油站滿額活動須分別點選登錄，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -579,7 +1000,13 @@
       "onceDate": "2026-12-12",
       "hour": 8,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與 HSBC Card+ / 網銀登入資訊；2. 限 2026/12/12 當日於推薦電商、3C、家居或旅遊特店新增商店分期滿 2 萬元；3. 08:00 準時開搶限量 500 名，可與一般分期滿額禮疊加。",
@@ -588,16 +1015,27 @@
     {
       "id": "tpl-first-ileo-15",
       "bankName": "第一銀行",
+      "cardKeywords": [
+        "iLEO"
+      ],
       "tag": "一銀 iLEO 15 日領券",
       "title": "一銀 iLEO 卡每月 15 日刷 3 筆滿千限量領券多選一",
       "rewardSummary": "每月 15 日（遇假日提前）10:00 開放限量兌換：數位訂閱 5%（搭原卡 7%）、指定電商 3% 或 Uber $200 抵用券",
       "registrationUrl": "https://card.firstbank.com.tw/sites/card/zh_TW/1565707769555",
       "scheduleType": "monthly",
       "dayOfMonth": 15,
-      "daysOfMonth": [15],
+      "daysOfMonth": [
+        15
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入「第e行動 / iLEO App」或一銀信用卡活動頁；2. 確認當月已刷 iLEO 卡 3 筆單筆滿 $1,000；3. 12 月場次於 12/15 10:00 準時開放限量兌換，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -611,10 +1049,18 @@
       "registrationUrl": "https://ccard.firstbank.com.tw/cmsweb/act/ca_index",
       "scheduleType": "monthly",
       "dayOfMonth": 16,
-      "daysOfMonth": [16],
+      "daysOfMonth": [
+        16
+      ],
       "hour": 15,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與圖形驗證碼；2. momo 與 PChome 須「先消費後至電商頁面登錄」，15:00 先搶蝦皮/酷澎/Yahoo/東森，16:00 續搶 momo/PChome，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -628,10 +1074,18 @@
       "registrationUrl": "https://card.firstbank.com.tw/sites/card/zh_TW/1565705058441",
       "scheduleType": "monthly",
       "dayOfMonth": 22,
-      "daysOfMonth": [22],
+      "daysOfMonth": [
+        22
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 網頁驗證碼；3. 須每月 22 日 10:00 重新登錄一次，每月僅限量 1,200 份，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -639,18 +1093,52 @@
     {
       "id": "tpl-first-icashpay-25",
       "bankName": "第一銀行",
+      "cardKeywords": [
+        "icash"
+      ],
       "tag": "一銀 25 日 icash Pay 11%",
       "title": "一銀 icash 聯名卡每月 25 日 icash Pay 享鑽生活 11% 限量登錄",
-      "rewardSummary": "每月 25 日 11:00 開放登錄（每月限量 200 名），icash Pay 綁一銀 icash 聯名卡於指定通路累計滿 $5,000 加碼 11% OPENPOINT",
+      "rewardSummary": "每月 25 日 11:00 開放登錄（10–12 月每月限量 300 名），icash Pay 綁一銀 icash 聯名卡於指定通路累計滿 $5,000 加碼 11% OPENPOINT",
       "registrationUrl": "https://www.icashpay.com.tw/advertMessage/view/id/2375",
       "scheduleType": "monthly",
       "dayOfMonth": 25,
-      "daysOfMonth": [25],
+      "daysOfMonth": [
+        25
+      ],
       "hour": 11,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
-      "notes": "開搶前準備：1. 預先登入 icash Pay App（活動登錄專區）；2. 限一銀 icash 聯名卡（不含宜蘭認同卡）於指定通路累計消費滿 NT$5,000（不含 7-ELEVEN 實體門市）；3. 每月 25 日 11:00 準時搶 200 名（月上限 1,000 點），活動至 2026/12/31 止。",
+      "notes": "開搶前準備：1. 預先登入 icash Pay App（活動登錄專區）；2. 限一銀 icash 聯名卡（不含宜蘭認同卡）於指定通路累計消費滿 NT$5,000（不含 7-ELEVEN 實體門市）；3. 每月 25 日 11:00 準時搶 300 名（月上限 1,000 點），活動至 2026/12/31 止。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-hncb-travel-1220",
+      "bankName": "華南銀行",
+      "tag": "華南 12/20 旅遊海外加碼",
+      "title": "華南信用卡 Q4 旅遊通路滿額與美日韓泰實體消費加碼登錄",
+      "rewardSummary": "2026/12/20 開放登錄：旅行社/訂房/航空滿 6 萬送 $500 券（限量 2,000 名）；美日韓泰實體每滿 1 萬送 $100 券（限量 1,000 名，上限 $500）",
+      "registrationUrl": "https://netbank.hncb.com.tw/netbank/servlet/TrxDispatcher?trx=com.lb.wibc.trx.CardPromoteOverall_RWD&state=prompt",
+      "scheduleType": "once",
+      "onceDate": "2026-12-20",
+      "hour": 0,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 適用 2026/09/01–12/31 消費，【出國輕鬆遊】最高滿 24 萬送行李箱（限量 2,000 名）與【美日韓泰再加碼】含日本交通卡儲值（限量 1,000 名）須分別勾選登錄，企業商務卡及簽帳金融卡不適用。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -664,7 +1152,13 @@
       "onceDate": "2026-12-22",
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 進入華南信用卡活動登錄專區後先點選「線上購物」分類即可快速鎖定網購分期項目。",
@@ -679,10 +1173,18 @@
       "registrationUrl": "https://www.megabank.com.tw/personal/credit-card/event/overview/twponepointfive",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 11,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 若每月 1 日遇假日則順延至次一銀行營業日 11:00 開放，可與兆豐利多卡活動疊加最高 7.5%，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -690,6 +1192,9 @@
     {
       "id": "tpl-mega-lido-1207",
       "bankName": "兆豐商銀",
+      "cardKeywords": [
+        "利多"
+      ],
       "tag": "兆豐利多 12/07 支付 6%",
       "title": "兆豐利多御璽卡 12 月 10 大行動支付滿 $5,000 送 $300 登錄",
       "rewardSummary": "2026/12/07 11:00 開放登錄（限量 2,500 名），綁定指定行動支付累積滿 $5,000 贈 $300（6% 回饋）",
@@ -698,7 +1203,13 @@
       "onceDate": "2026-12-07",
       "hour": 11,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 須逐月登錄，搭配兆豐台灣 Pay 掃碼 1.5% 活動合計最高享 7.5% 回饋。",
@@ -713,27 +1224,70 @@
       "registrationUrl": "https://www.icashpay.com.tw/advertMessage/view/id/2375",
       "scheduleType": "monthly",
       "dayOfMonth": 25,
-      "daysOfMonth": [25],
+      "daysOfMonth": [
+        25
+      ],
       "hour": 11,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入 icash Pay App（活動登錄專區）；2. 適用兆豐全信用卡（不含商務卡），於指定通路累計消費滿 NT$5,000（不含 7-ELEVEN 實體門市）；3. 每月 25 日 11:00 準時搶 200 名（月上限 1,000 點），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
     },
     {
+      "id": "tpl-mega-1212-ec",
+      "bankName": "兆豐商銀",
+      "tag": "兆豐 12/29 網購雙12登錄",
+      "title": "兆豐信用卡 1212 年終購物節 momo / 蝦皮 / PChome / 酷澎登錄",
+      "rewardSummary": "12/29 14:00 開放 momo、12/30 14:00 開放蝦皮/PChome/酷澎登錄：雙12 (12/11–12/13) 單筆滿 $2,222 送 $222、分期滿 $22,222 送 $2,222（全月最高 $2,500）",
+      "registrationUrl": "https://www.megabank.com.tw/personal/credit-card/event/overview/ec202612",
+      "scheduleType": "once",
+      "onceDate": "2026-12-29",
+      "hour": 14,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號、出生年月日與圖形驗證碼；2. 限直接刷兆豐卡或 Apple/Google/Samsung/台灣 Pay（排除街口/LINE Pay 等第三方支付）；3. 12/29 14:00 開放 momo 登錄，12/30 14:00 開放蝦皮/PChome/酷澎登錄，各門檻登錄頁不同且每戶限擇優回饋乙次（上限 $2,500）。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
       "id": "tpl-chb-myle-1",
       "bankName": "彰化銀行",
+      "cardKeywords": [
+        "My 樂",
+        "My樂"
+      ],
       "tag": "彰銀 My 樂 1 日 6 Pay",
       "title": "彰銀 My 樂現金回饋卡每月 1 日 6 大行動支付 3% 至 9% 登錄",
       "rewardSummary": "每月 1 日 08:00 至 23:59 限當日登錄，綁定 6 大行動支付享 3% 回饋、新卡享最高 9% 回饋",
       "registrationUrl": "https://www.bankchb.com/frontend/bonusDetail.jsp?id=3384",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 8,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與圖形驗證碼；3. 不限名額但嚴格限定「每月 1 號 08:00 起至當日 23:59 止」完成登錄，建議設好鬧鐘一早完成，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -742,17 +1296,25 @@
       "id": "tpl-chb-dept-4",
       "bankName": "彰化銀行",
       "tag": "彰銀指定百貨最高 10%",
-      "title": "彰銀信用卡每月 4 日指定百貨通路加碼最高 10% 限量登錄",
-      "rewardSummary": "每月 4 日 10:00 開放限量登錄，12 月寵愛卡友於指定百貨通路刷彰銀卡最高享 10% 回饋",
+      "title": "彰銀信用卡 12 月寵愛卡友指定百貨最高 10% 限量登錄",
+      "rewardSummary": "12/04 10:00 起至 12/31 開放登錄（5 家百貨各限量 1,000 名），於指定百貨刷實體彰銀卡單筆滿 $1,000 贈 $100 刷卡金",
       "registrationUrl": "https://www.bankchb.com/frontend/bonusDetail.jsp?id=3803",
       "scheduleType": "monthly",
       "dayOfMonth": 4,
-      "daysOfMonth": [4],
+      "daysOfMonth": [
+        4
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
-      "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 登錄後需確認適用百貨清單與累積門檻，活動至 2026/12/31 止。",
+      "notes": "開搶前準備：1. 正卡人身分證字號、出生年月日與圖形驗證碼；2. 適用新光三越、遠東SOGO、遠東百貨、微風廣場、漢神巨蛋 5 家百貨（各限量 1,000 名，須至彰銀 CampaignLog 活動登錄頁分別登錄）；3. 限直接刷實體卡且不含分期交易與行動支付，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -764,10 +1326,18 @@
       "registrationUrl": "https://cobank.tcb-bank.com.tw/TCB.TWNB.IDV.NEW.WEB/General/cCardActivityRegSet",
       "scheduleType": "monthly",
       "dayOfMonth": 20,
-      "daysOfMonth": [20],
+      "daysOfMonth": [
+        20
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 安裝並登入「合作金庫銀行 App」（信用卡 -> 活動登錄）或合庫網銀帳號密碼；2. 雙12 及各電商特店分期活動限量額滿後系統將自動隱藏選項，請盡早登錄。",
       "verifiedAt": "2026-12-05"
@@ -781,10 +1351,18 @@
       "registrationUrl": "https://ecard.feib.com.tw/ActivityPromotion/index.do",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與圖形驗證碼（或遠銀 Card+ 會員登入）；3. 須當月登錄當月消費，建議每月 1 日一併勾選「悠遊自動加值 5%」與「指定 5%」，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -792,16 +1370,27 @@
     {
       "id": "tpl-feib-lejia-5",
       "bankName": "遠東商銀",
+      "cardKeywords": [
+        "樂家"
+      ],
       "tag": "遠銀樂家 5 日放鬆預約",
       "title": "遠銀樂家+卡每月 5 日滿 $26,000「放鬆+回饋」限量登錄",
       "rewardSummary": "當月消費滿 $26,000，次月 5 日 09:00 開放限量預約「放鬆+回饋」好康禮遇",
       "registrationUrl": "https://ecard.feib.com.tw/ActivityPromotion/index.do",
       "scheduleType": "monthly",
       "dayOfMonth": 5,
-      "daysOfMonth": [5],
+      "daysOfMonth": [
+        5
+      ],
       "hour": 9,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與遠銀活動登錄專區驗證資訊；2. 先確認前月帳單一般消費已達 $26,000 門檻，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -815,29 +1404,95 @@
       "registrationUrl": "https://ecard.feib.com.tw/ActivityPromotion/index.do",
       "scheduleType": "monthly",
       "dayOfMonth": 9,
-      "daysOfMonth": [9],
+      "daysOfMonth": [
+        9
+      ],
       "hour": 18,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與圖形驗證碼；2. 先完成遠銀官方 LINE 個人化綁定以拿滿 3%，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
     },
     {
+      "id": "tpl-feib-1212-ec",
+      "bankName": "遠東商銀",
+      "tag": "遠銀 12/13 網購雙12登錄",
+      "title": "遠東商銀網購雙12慶典單筆滿 $12,121 回饋 $1,212 限量登錄",
+      "rewardSummary": "2026/12/12 與 12/22 於指定 15 大網購單筆滿 $12,121 送 $1,212（10% 回饋，每日限量 50 名），須於刷卡次日 12/13 與 12/23 的 12:12 搶登",
+      "registrationUrl": "https://ecard.feib.com.tw/ActivityPromotion/index.do",
+      "scheduleType": "once",
+      "onceDate": "2026-12-13",
+      "hour": 12,
+      "minute": 12,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號、出生年月日與圖形驗證碼；2. 12/12 當日須直接以遠銀信用卡於 momo、PChome、蝦皮、東森、Yahoo、博客來、酷澎等 15 大平台刷單筆滿 $12,121（不適用 Bankee 卡及街口/LINE Pay）；3. 12/13 12:12 搶 12/12 場次（12/23 12:12 另有 12/22 場次），每日僅限量 50 名。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
       "id": "tpl-kgi-mobuy-1",
       "bankName": "凱基銀行",
+      "cardKeywords": [
+        "魔 BUY",
+        "魔BUY"
+      ],
       "tag": "凱基魔 BUY 1 日 4%",
       "title": "凱基魔 BUY 悠遊鈦金卡每月 1 日指定行動支付 4% 登錄",
       "rewardSummary": "每月 1 日 00:00 開放登錄，綁定指定行動支付當月消費享最高 4% 回饋（含各電商分期滿額登錄）",
       "registrationUrl": "https://www.kgibank.com/creditcard/campaign/registrationlist",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
-      "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與驗證碼；3. 12 月另有全月及購物節分期滿額活動於 12/23、12/29 陸續開放登錄，可於同專區檢視，活動至 2026/12/31 止。",
+      "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與驗證碼；3. 12 月另有網購全月單筆/累積滿 5,000 享 1.5%（不限名額）及購物節 12/23、全月活動 12/29 分期滿額登錄，活動至 2026/12/31 止。",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-kgi-1223-ec",
+      "bankName": "凱基銀行",
+      "tag": "凱基 12/23 購物節分期登錄",
+      "title": "凱基信用卡 12 月購物節與全月電商分期滿額限量登錄",
+      "rewardSummary": "12/23 18:00 開放購物節（12/1–12/14）分期滿 $15,000 送 $400（70 名）/ 滿 $40,000 送 $1,700（30 名）；12/29 18:00 續開全月活動",
+      "registrationUrl": "https://www.kgibank.com/creditcard/campaign/registrationlist",
+      "scheduleType": "once",
+      "onceDate": "2026-12-23",
+      "hour": 18,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 正卡人身分證字號、西元生日（YYYYMMDD）與驗證碼；2. 須直接刷凱基信用卡特店分期（不適用行動支付與第三方支付）；3. 12/23 18:00 搶購物節（12/1–12/14 消費），12/29 18:00 搶全月分期滿 $20,000 送 $500（80 名）/ 滿 $30,000 送 $900（40 名），每戶限擇優回饋乙次。",
       "verifiedAt": "2026-12-05"
     },
     {
@@ -849,10 +1504,18 @@
       "registrationUrl": "https://www.yuantabank.com.tw/bank/creditCard/promotionActivity/list.do",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁驗證碼；3. 2026/10/01–12/31 新戶申辦鑽金智富卡或分享黑啤卡滿 $500 登錄送 $777（登錄至 2027/01/31），另有 Mastercard 新卡 LINE Pay 10% 免登錄及悠遊聯名卡自動加值 10% 登錄活動。",
       "verifiedAt": "2026-12-05"
@@ -868,7 +1531,11 @@
       "onceDate": "2026-12-10",
       "hour": 14,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 確認元大 Visa（不含卡號前六碼 402750 與簽帳卡 463212）或 Mastercard 已加入 iPhone Apple Pay；3. 活動與登錄至 2026/12/31 23:59 止（限量 40,000 名），建議儘早完成登錄。",
@@ -883,10 +1550,16 @@
       "registrationUrl": "https://www.card.rakuten.com.tw/corp/campaign/list.xhtml",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 台灣樂天信用卡會員服務登入帳號（Card Member Services）與正卡人身分證字號；2. Panda J 卡國內指定行動支付/旅遊/加油 3% 與日韓泰實體 4% 免額外登錄，特定投保與特店分期活動需至活動快速登錄頁登記，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -894,6 +1567,10 @@
     {
       "id": "tpl-scsb-teresa-1208",
       "bankName": "上海銀行",
+      "requiredNetwork": "JCB",
+      "cardKeywords": [
+        "Teresa"
+      ],
       "tag": "上海 Teresa 12/08 餐廳",
       "title": "上海商銀 Teresa 卡餐廳消費單筆滿 $2,000 送 $200 登錄",
       "rewardSummary": "每月第二個週二 16:00 開放限量登錄（12/08 16:00），當月一般消費滿 $3,888 且國內或日本餐廳單筆滿 $2,000 送 $200",
@@ -902,7 +1579,13 @@
       "onceDate": "2026-12-08",
       "hour": 16,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與上海銀行卡友登錄密碼/驗證碼；3. 限上海商銀 Teresa 卡正卡人，每戶每月限回饋乙次，活動至 2026/12/31 止。",
@@ -917,10 +1600,18 @@
       "registrationUrl": "https://ebank.scsb.com.tw/ternal/ofwbcv05/page",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 16,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與上海商銀卡友登錄密碼/驗證碼；2. 限上海商銀 VISA / Mastercard 信用卡正卡（每月第一個週三 16:00 開放登錄，12 月場次為 12/02）；3. 同月份僅須登錄一次，次月需重新登錄，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -934,10 +1625,18 @@
       "registrationUrl": "https://www.sunnybank.com.tw/activityevent/2026Q1mobilepay/web.html",
       "scheduleType": "monthly",
       "dayOfMonth": 5,
-      "daysOfMonth": [5],
+      "daysOfMonth": [
+        5
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號；2. 出生年月日與圖形驗證碼；3. 每月 5 日 10:00 開放當月搶登，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -951,10 +1650,18 @@
       "registrationUrl": "https://www.sunnybank.com.tw/activityevent/GatherFood/web.html",
       "scheduleType": "monthly",
       "dayOfMonth": 20,
-      "daysOfMonth": [20],
+      "daysOfMonth": [
+        20
+      ],
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 先確認當月已於指定 3 家連鎖速食或咖啡品牌完成消費各滿 $150，每月 20 日 10:00 準時登錄，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -968,10 +1675,18 @@
       "registrationUrl": "https://www.o-bank.com/egift/RegisterCampaign",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 12,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 王道銀行網銀 / App 帳號密碼或身分證字號與生日；2. 每月 1 日 12:00（遇假日順延至次一營業日）準時搶登；3. 每月 10 日 12:00 另有「保費 +2%」活動（遇假日提前至前一營業日），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -985,10 +1700,18 @@
       "registrationUrl": "https://www.o-bank.com/egift/RegisterCampaign",
       "scheduleType": "monthly",
       "dayOfMonth": 10,
-      "daysOfMonth": [10],
+      "daysOfMonth": [
+        10
+      ],
       "hour": 12,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 王道銀行網銀 / App 帳號密碼或身分證字號與生日；2. 確認保費扣款卡片為王道簽帳金融卡且活存帳戶餘額充足；3. 若每月 10 日遇假日將提前至前一營業日 12:00 開放登錄，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -1004,7 +1727,13 @@
       "onceDate": "2026-12-10",
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 務必完成台中銀行 LINE 官方帳號個人化綁定並啟用「信用卡消費通知」服務（須維持至入帳前）；2. 備妥正卡人身分證字號與驗證資訊；3. 不含 MySense 悠遊御璽卡，消費期間為 2026/12/05 至 2027/01/05，12/10 10:00 準時搶 1,200 名。",
@@ -1021,7 +1750,13 @@
       "onceDate": "2026-12-10",
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 完成台中銀行 LINE 個人化綁定並啟用消費通知可多拿 $50（合計 $200）；3. 限實體信用卡於國內餐飲類別消費（排除外送平台與第三方支付），活動至 2027/01/05 止。",
@@ -1038,7 +1773,13 @@
       "onceDate": "2026-12-18",
       "hour": 10,
       "minute": 0,
-      "reminderOffsets": [30, 10, 5, 1, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
       "quotaType": "total",
       "maxQuota": 1,
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 完成台中銀行 LINE 官方帳號個人化綁定並啟用「信用卡消費通知」（拿 6% 必備條件）；3. 可與 MySense 卡及行動支付活動疊加，12/18 10:00 準時搶 1,800 名。",
@@ -1053,10 +1794,16 @@
       "registrationUrl": "https://www.skbank.com.tw/creditcardActivitysignin/",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 正卡人身分證字號與出生年月日；2. 網頁圖形驗證碼；3. 點擊即可直達新光銀行刷卡活動登錄專區，勾選當期參與之滿額或通路活動（提醒：新光銀行預計於 2027/01/01 併入台新銀行，請留意年底權益轉移公告）。",
       "verifiedAt": "2026-12-05"
@@ -1070,10 +1817,16 @@
       "registrationUrl": "https://oi.landbank.com.tw/card",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 於「土銀行動 Pay」或「台灣行動支付 App」綁定土地銀行 JCB 信用卡（含極緻卡、晶緻卡）；2. 每月累積 5 筆單筆滿 NT$50 一般消費掃碼交易即可搶每月前 2,000 卡名額並抽精品行李箱，活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
@@ -1081,16 +1834,25 @@
     {
       "id": "tpl-next-jiang-1",
       "bankName": "將來銀行",
+      "cardKeywords": [
+        "將將"
+      ],
       "tag": "將來將將卡 1 日登錄 5%",
       "title": "將來銀行將將卡每月「理想生活指定通路」5% 回饋 App 登錄",
       "rewardSummary": "每月 1 日起至月底須於將來銀行 App 完成當月登錄（無法補登），指定通路單筆滿 $1,000 享 5% N 點回饋（加碼上限 225 點/月）",
       "registrationUrl": "https://www.nextbank.com.tw/events",
       "scheduleType": "monthly",
       "dayOfMonth": 1,
-      "daysOfMonth": [1],
+      "daysOfMonth": [
+        1
+      ],
       "hour": 0,
       "minute": 0,
-      "reminderOffsets": [30, 10, 0],
+      "reminderOffsets": [
+        30,
+        10,
+        0
+      ],
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入「將來銀行 App」進入活動專區完成當月登錄（未於消費當月登錄恕無法補登）；2. 適用 LINE Pay、街口、icash Pay、外送、高鐵、旅遊與海外等指定通路單筆滿 NT$1,000；3. 每月加碼上限 225 N 點（刷 $5,000 封頂），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
