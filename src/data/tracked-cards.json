@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-05",
+  "note": "此清單供每週定期自動工具讀取，僅針對下列已登錄的銀行、卡片與發卡組織搜尋當年度最新搶登錄活動。",
+  "trackedCards": [
+    {
+      "bankName": "聯邦銀行",
+      "cardName": "吉鶴晶緻悠遊卡",
+      "network": "JCB"
+    },
+    {
+      "bankName": "玉山銀行",
+      "cardName": "Unicard 鈦金卡",
+      "network": "Mastercard"
+    },
+    {
+      "bankName": "國泰世華",
+      "cardName": "CUBE 卡",
+      "network": "VISA"
+    }
+  ]
+}
