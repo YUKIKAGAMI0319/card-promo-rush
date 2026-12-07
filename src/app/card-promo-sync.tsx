@@ -1,26 +1,14 @@
 import { router, Stack } from 'expo-router';
 import {
-  AlertCircle,
   CheckCircle2,
-  Copy,
   ExternalLink,
-  Globe,
   Plus,
   RefreshCw,
   Search,
   Sparkles,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/app-button';
@@ -42,18 +30,14 @@ export default function CardPromoSyncModal() {
     promos,
     promoTemplates,
     promoTemplatesUpdatedAt,
-    remoteTemplatesUrl,
     syncRemotePromoTemplates,
     isPro,
     openRegistrationUrl,
-    copyQuickText,
   } = usePromoStore();
 
   const [lastScannedAt, setLastScannedAt] = useState<string | null>(null);
-  const [scanResult, setScanResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [showRemoteConfig, setShowRemoteConfig] = useState(false);
-  const [urlDraft, setUrlDraft] = useState(remoteTemplatesUrl);
 
   const matchResult = useMemo(
     () => filterTemplatesForUserCards(promoTemplates, cards),
@@ -62,7 +46,7 @@ export default function CardPromoSyncModal() {
 
   const currentYear = new Date().getFullYear();
 
-  const handleManualScan = async (overrideUrl?: string) => {
+  const handleManualScan = async () => {
     setIsSyncing(true);
     try {
       const now = new Date();
@@ -71,47 +55,21 @@ export default function CardPromoSyncModal() {
       const ss = String(now.getSeconds()).padStart(2, '0');
       setLastScannedAt(`${hh}:${mm}:${ss}`);
 
-      const res = await syncRemotePromoTemplates(overrideUrl);
-      if (!res.ok) {
-        setScanResult({ ok: false, message: res.message });
-        return;
-      }
+      const res = await syncRemotePromoTemplates();
 
       if (cards.length === 0) {
-        setScanResult({
-          ok: true,
-          message: '尚未登錄任何信用卡，請先新增卡片後再搜尋專屬活動。',
-        });
+        setScanMessage('尚未登錄任何信用卡，請先新增卡片後再搜尋專屬活動。');
         return;
       }
 
-      setScanResult({
-        ok: true,
-        message: res.fromRemote
-          ? res.message
-          : `已依您目前登錄的 ${cards.length} 張卡片（${matchResult.ownedBanks.length} 家發卡機構），配對出 ${matchResult.matched.length} 筆專屬搶登錄範本（0 Token）。`,
-      });
+      setScanMessage(
+        res.fromRemote
+          ? `已同步最新活動資料，並依您登錄的 ${cards.length} 張卡片配對出 ${matchResult.matched.length} 筆專屬搶登錄活動。`
+          : `已依您目前登錄的 ${cards.length} 張卡片（${matchResult.ownedBanks.length} 家發卡機構），配對出 ${matchResult.matched.length} 筆專屬搶登錄活動。`
+      );
     } finally {
       setIsSyncing(false);
     }
-  };
-
-  const handleCopyTrackedCardsJson = () => {
-    const payload = JSON.stringify(
-      {
-        schemaVersion: 1,
-        updatedAt: new Date().toISOString().slice(0, 10),
-        note: '此清單供每週定期自動工具讀取，僅針對下列已登錄的銀行、卡片與發卡組織搜尋當年度最新搶登錄活動。',
-        trackedCards: cards.map((c) => ({
-          bankName: c.bankName,
-          cardName: c.cardName,
-          network: c.network ?? undefined,
-        })),
-      },
-      null,
-      2
-    );
-    void copyQuickText(payload, '自動工具追蹤卡片清單');
   };
 
   const handleApplyMatchedTemplate = (templateId: string, matchedCardId: string) => {
@@ -131,9 +89,7 @@ export default function CardPromoSyncModal() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.screen, { backgroundColor: colors.bg.canvas }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={[styles.screen, { backgroundColor: colors.bg.canvas }]}>
       <Stack.Screen
         options={{
           title: '搜尋已登錄卡片活動',
@@ -150,8 +106,6 @@ export default function CardPromoSyncModal() {
 
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
         contentContainerStyle={[
           styles.content,
           {
@@ -226,7 +180,7 @@ export default function CardPromoSyncModal() {
 
           <AppButton
             variant="primary"
-            label={isSyncing ? '同步中...' : '立即重新搜尋已登錄卡片活動'}
+            label={isSyncing ? '搜尋更新中...' : '立即重新搜尋已登錄卡片活動'}
             disabled={isSyncing}
             onPress={() => void handleManualScan()}
             icon={
@@ -238,103 +192,27 @@ export default function CardPromoSyncModal() {
             }
           />
 
-          {scanResult ? (
+          {scanMessage ? (
             <View
               style={[
                 styles.feedbackBanner,
                 {
-                  backgroundColor: scanResult.ok
-                    ? colors.status.successSoft
-                    : colors.status.warningSoft,
-                  borderColor: scanResult.ok
-                    ? colors.status.success
-                    : colors.status.warning,
+                  backgroundColor: colors.status.successSoft,
+                  borderColor: colors.status.success,
                   borderRadius: radius.md,
                   padding: 12,
                   gap: space.sm,
                 },
               ]}>
-              {scanResult.ok ? (
-                <CheckCircle2
-                  size={iconSize.sm}
-                  color={colors.status.success}
-                  strokeWidth={strokeWidth}
-                />
-              ) : (
-                <AlertCircle
-                  size={iconSize.sm}
-                  color={colors.status.warning}
-                  strokeWidth={strokeWidth}
-                />
-              )}
-              <Text
-                style={[
-                  type.caption,
-                  {
-                    color: scanResult.ok ? colors.status.success : colors.status.warning,
-                    flex: 1,
-                  },
-                ]}>
-                {scanResult.message}
+              <CheckCircle2
+                size={iconSize.sm}
+                color={colors.status.success}
+                strokeWidth={strokeWidth}
+              />
+              <Text style={[type.caption, { color: colors.status.success, flex: 1 }]}>
+                {scanMessage}
               </Text>
             </View>
-          ) : null}
-
-          <Pressable
-            onPress={() => setShowRemoteConfig((prev) => !prev)}
-            style={[styles.rowInline, { gap: space.xs, paddingVertical: 4 }]}>
-            <Globe size={15} color={colors.brand.primary} strokeWidth={strokeWidth} />
-            <Text style={[type.caption, { color: colors.brand.primary, fontWeight: '600' }]}>
-              {showRemoteConfig
-                ? '收起 GitHub Pages 遠端網址設定'
-                : remoteTemplatesUrl
-                  ? 'GitHub Pages 雲端來源（已設定）'
-                  : '設定 GitHub Pages 雲端範本網址（選填）'}
-            </Text>
-          </Pressable>
-
-          {showRemoteConfig ? (
-            <View style={{ gap: space.xs }}>
-              <TextInput
-                value={urlDraft}
-                onChangeText={setUrlDraft}
-                placeholder="https://<帳號>.github.io/<repo>/popular-promo-templates.json"
-                placeholderTextColor={colors.text.tertiary}
-                autoCapitalize="none"
-                keyboardType="url"
-                style={[
-                  { fontSize: type.body.fontSize, fontWeight: type.body.fontWeight },
-                  styles.urlInput,
-                  {
-                    backgroundColor: colors.bg.surfaceSubtle,
-                    borderColor: colors.border.subtle,
-                    borderRadius: radius.sm,
-                    color: colors.text.primary,
-                  },
-                ]}
-              />
-              <AppButton
-                variant="secondary"
-                label="儲存網址並立即從 GitHub Pages 同步"
-                disabled={isSyncing}
-                onPress={() => void handleManualScan(urlDraft)}
-              />
-            </View>
-          ) : null}
-
-          {cards.length > 0 ? (
-            <AppButton
-              variant="outline"
-              label="複製卡片清單 JSON（同步給每週自動工具）"
-              onPress={handleCopyTrackedCardsJson}
-              icon={
-                <Copy
-                  size={iconSize.sm}
-                  color={colors.brand.primary}
-                  strokeWidth={strokeWidth}
-                />
-              }
-            />
           ) : null}
         </AppCard>
 
@@ -493,7 +371,7 @@ export default function CardPromoSyncModal() {
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -539,12 +417,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  urlInput: {
-    height: 48,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 0,
   },
   tabular: {
     fontVariant: ['tabular-nums'],

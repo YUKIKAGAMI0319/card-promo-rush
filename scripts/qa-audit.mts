@@ -77,6 +77,24 @@ function main() {
       assert.ok(!seenCardIds.has(card.id), `${bank.bankName} 重複的卡片 ID: ${card.id}`);
       seenCardIds.add(card.id);
       assert.ok(card.networks.length > 0, `${bank.bankName} ${card.cardName} 缺少發卡組織`);
+      if (/世界卡|世界商務|世界之極|鈦金|鈦商/.test(card.cardName)) {
+        assert.ok(
+          card.networks.includes('Mastercard'),
+          `${bank.bankName} ${card.cardName} 為 Mastercard 等級但未包含 Mastercard`
+        );
+      }
+      if (/無限卡|御璽/.test(card.cardName)) {
+        assert.ok(
+          card.networks.includes('VISA'),
+          `${bank.bankName} ${card.cardName} 為 VISA 等級但未包含 VISA`
+        );
+      }
+      if (/極緻|晶緻/.test(card.cardName)) {
+        assert.ok(
+          card.networks.includes('JCB'),
+          `${bank.bankName} ${card.cardName} 為 JCB 等級但未包含 JCB`
+        );
+      }
     }
   }
 

@@ -55,6 +55,8 @@
     "templates:validate": "node ./scripts/validate-promo-templates.mts",
     "templates:check-urls": "node ./scripts/validate-promo-templates.mts --check-urls",
     "pages:build": "node ./scripts/build-pages-feed.mts",
+    "referral:check": "node ./scripts/check-referral-opportunities.mts",
+    "automation:archive-old": "node ./scripts/archive-old-automation-runs.mts",
     "qa:audit": "node ./scripts/qa-audit.mts",
     "qa": "npm run typecheck && npm run lint && npm run templates:validate && npm run qa:audit && npm test"
   },

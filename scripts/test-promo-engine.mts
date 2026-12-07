@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type { CreditCard, PromoEvent } from '../src/types/models.ts';
 import { validateBackupPayload } from '../src/utils/backup-validation.ts';
@@ -12,8 +15,15 @@ import {
 } from '../src/utils/promo-engine.ts';
 import {
   buildLivePromoSearchUrl,
+  filterTemplatesForSingleCard,
   filterTemplatesForUserCards,
 } from '../src/utils/promo-matcher.ts';
+import {
+  getRankedCardsBySegment,
+  matchCardsByScenarios,
+  parseRecommendedCardsCatalog,
+  resolveCardApplyLinks,
+} from '../src/utils/recommended-cards.ts';
 import { parseRemoteTemplatesCatalog } from '../src/utils/remote-templates.ts';
 import type { PromoQuickTemplate } from '../src/utils/seed-data.ts';
 import {
@@ -505,4 +515,159 @@ const invalidRemoteHttp = parseRemoteTemplatesCatalog({
 assert.equal(invalidRemoteHttp, null, '非 HTTPS 網址的遠端範本應被安全拒絕');
 console.log('✅ 測試 15 通過：GitHub Pages 遠端範本 JSON 格式驗證與非 HTTPS 防呆正確！');
 
-console.log('🎉 所有排程、備份、退訂、跨區保護、14天試用、恢復購買、卡片配對與雲端同步測試（15/15）100% 通過！');
+// 16. 測試單一信用卡點開「新增活動」時，只篩選出該張卡／銀行適用的活動
+const esunOnlyTemplates = filterTemplatesForSingleCard(mockTemplates, userOwnedCards[1]);
+assert.deepEqual(
+  esunOnlyTemplates.map((t) => t.id),
+  ['t-esun'],
+  '玉山 Mastercard 應只顯示玉山銀行適用活動，不顯示 JCB 或台新活動'
+);
+const jcbUbotTemplates = filterTemplatesForSingleCard(mockTemplates, userOwnedCards[0]);
+assert.deepEqual(
+  jcbUbotTemplates.map((t) => t.id),
+  ['t-jcb'],
+  '聯邦 JCB 卡片應精準配對 JCB 活動'
+);
+console.log('✅ 測試 16 通過：從單張信用卡點開新增活動時，精準篩選該銀行／發卡組織專屬活動！');
+
+// 17. 測試「同銀行不同卡種」與「跨銀行同發卡組織」嚴格隔離（如 uniopen 不得顯示 LINE Pay 卡活動，聯邦 JCB 不得顯示中信 JCB 活動）
+const ctbcUniopenCard: CreditCard = {
+  ...sampleCard,
+  id: 'uc-ctbc-uniopen',
+  bankName: '中國信託',
+  cardName: '中信 uniopen 聯名卡（鈦金卡）',
+  network: 'Mastercard',
+};
+const ctbcLinePayVisaCard: CreditCard = {
+  ...sampleCard,
+  id: 'uc-ctbc-lp-visa',
+  bankName: '中國信託',
+  cardName: '中信 LINE Pay 信用卡',
+  network: 'VISA',
+};
+const ctbcLinePayJcbCard: CreditCard = {
+  ...sampleCard,
+  id: 'uc-ctbc-lp-jcb',
+  bankName: '中國信託',
+  cardName: '中信 LINE Pay 信用卡',
+  network: 'JCB',
+};
+const cardSpecificTemplates: PromoQuickTemplate[] = [
+  {
+    ...mockTemplates[0],
+    id: 't-ctbc-lp-visa',
+    bankName: '中國信託',
+    requiredNetwork: 'VISA',
+    cardKeywords: ['LINE Pay'],
+    tag: '中信 LINE Pay VISA 6 日',
+    title: '中信 LINE Pay VISA 卡每月 6 日指定通路 5% 限量登錄',
+  },
+  {
+    ...mockTemplates[0],
+    id: 't-ctbc-lp-jcb',
+    bankName: '中國信託',
+    requiredNetwork: 'JCB',
+    cardKeywords: ['LINE Pay'],
+    tag: '中信 LINE Pay JCB 6 日',
+    title: '中信 LINE Pay JCB 卡每月 6 日指定通路 10% 限量登錄',
+  },
+  {
+    ...mockTemplates[0],
+    id: 't-ctbc-uniopen',
+    bankName: '中國信託',
+    requiredNetwork: undefined,
+    cardKeywords: ['uniopen'],
+    tag: '中信 uniopen 12/20 Yahoo',
+    title: '中信 uniopen 聯名卡 Yahoo 購物滿萬贈 600 點 OPENPOINT 登錄',
+  },
+  {
+    ...mockTemplates[0],
+    id: 't-ctbc-all-cards',
+    bankName: '中國信託',
+    requiredNetwork: undefined,
+    cardKeywords: undefined,
+    tag: '中信全卡滿額登錄',
+    title: '中國信託信用卡 12 月滿額限量登錄',
+  },
+];
+
+assert.deepEqual(
+  filterTemplatesForSingleCard(cardSpecificTemplates, ctbcUniopenCard).map((t) => t.id),
+  ['t-ctbc-uniopen', 't-ctbc-all-cards'],
+  'uniopen 聯名卡只應顯示 uniopen 專屬與中信全卡活動，不得顯示 LINE Pay VISA/JCB 活動'
+);
+assert.deepEqual(
+  filterTemplatesForSingleCard(cardSpecificTemplates, ctbcLinePayVisaCard).map((t) => t.id),
+  ['t-ctbc-lp-visa', 't-ctbc-all-cards'],
+  'LINE Pay VISA 卡只應顯示 LINE Pay VISA 與全卡活動，不得顯示 JCB 或 uniopen 活動'
+);
+assert.deepEqual(
+  filterTemplatesForSingleCard(cardSpecificTemplates, ctbcLinePayJcbCard).map((t) => t.id),
+  ['t-ctbc-lp-jcb', 't-ctbc-all-cards'],
+  'LINE Pay JCB 卡只應顯示 LINE Pay JCB 與全卡活動'
+);
+assert.deepEqual(
+  filterTemplatesForSingleCard(cardSpecificTemplates, userOwnedCards[0]).map((t) => t.id),
+  [],
+  '聯邦吉鶴卡（JCB）不得誤中中國信託的 JCB 專屬活動'
+);
+console.log('✅ 測試 17 通過：同銀行不同卡種與跨銀行同組織活動嚴格隔離驗證正確！');
+
+// 18. 測試「找好卡」推薦卡資料解析、未填推薦碼自動降級與「消費場景快速配卡」邏輯
+const __testDir = path.dirname(fileURLToPath(import.meta.url));
+const recRaw = JSON.parse(
+  fs.readFileSync(path.resolve(__testDir, '../src/data/recommended-cards.json'), 'utf8')
+);
+const recCatalog = parseRecommendedCardsCatalog(recRaw);
+assert.ok(recCatalog && recCatalog.cards.length >= 8, 'recommended-cards.json 應通過 Schema 驗證');
+for (const recCard of recCatalog.cards) {
+  assert.ok(
+    recCard.editorReview &&
+      recCard.editorReview.verdict.length > 0 &&
+      recCard.editorReview.prosTips.length > 0 &&
+      recCard.editorReview.pitfalls.length > 0,
+    `${recCard.cardName} 應包含完整的小編心得（總評、入坑攻略、避坑提醒）`
+  );
+}
+
+// 未填推薦碼時必須自動降級為純官網模式（hasReferral = false）
+const firstCardLinks = resolveCardApplyLinks(recCatalog.cards[0]);
+assert.equal(firstCardLinks.hasReferral, false, '未填推薦碼時不應顯示含推薦碼狀態');
+assert.equal(firstCardLinks.primaryUrl, recCatalog.cards[0].officialApplyUrl);
+
+// 填入推薦碼與推薦連結後，應啟用雙軌模式（主連結走推薦連結、次連結保留純官網）
+const withRefLinks = resolveCardApplyLinks({
+  ...recCatalog.cards[0],
+  referralUrl: 'https://example.com/ref?code=DEV2026',
+  referralCode: 'DEV2026',
+});
+assert.equal(withRefLinks.hasReferral, true);
+assert.equal(withRefLinks.primaryUrl, 'https://example.com/ref?code=DEV2026');
+assert.equal(withRefLinks.officialUrl, recCatalog.cards[0].officialApplyUrl);
+assert.equal(withRefLinks.referralCode, 'DEV2026');
+
+// 場景配對：已持有吉鶴卡與 Unicard 時，選「旅日韓 + 網購」應正確分離已持有與建議補強卡
+const scenarioRes = matchCardsByScenarios(
+  recCatalog.cards,
+  ['旅日韓', '網購'],
+  userOwnedCards
+);
+assert.ok(
+  scenarioRes.ownedMatches.some((m) => m.card.cardName.includes('吉鶴')),
+  '已持有的吉鶴卡應歸類在「你已持有的適用卡」'
+);
+assert.ok(
+  scenarioRes.suggestedMatches.every((m) => !m.card.cardName.includes('Unicard')),
+  '已持有的 Unicard 不應重複出現在「建議補強的新卡」'
+);
+
+// 國內消費｜國外消費分段排行驗證
+const domesticList = getRankedCardsBySegment(recCatalog.cards, 'domestic');
+const overseasList = getRankedCardsBySegment(recCatalog.cards, 'overseas');
+assert.ok(domesticList.length >= 6, '國內消費排行應有足夠推薦卡');
+assert.ok(overseasList.length >= 6, '國外消費排行應有足夠推薦卡');
+assert.equal(domesticList[0].id, 'rec-taishin-richart', '國內消費排行第 1 名應為台新 Richart 卡');
+assert.equal(overseasList[0].id, 'rec-ubot-jihe', '國外消費排行第 1 名應為聯邦吉鶴卡');
+console.log('✅ 測試 18 通過：「找好卡」Schema 驗證、推薦碼未填自動降級、消費場景配卡與國內外分段排行邏輯正確！');
+
+console.log('🎉 所有排程、備份、退訂、跨區保護、14天試用、恢復購買、單卡配對、雲端同步與找好卡測試（18/18）100% 通過！');

@@ -9,6 +9,9 @@ import type { PromoQuickTemplate, PromoTemplatesCatalog } from '@/utils/seed-dat
 export const DEFAULT_REMOTE_TEMPLATES_URL =
   'https://yukikagami0319.github.io/card-promo-rush/popular-promo-templates.json';
 
+export const FALLBACK_REMOTE_TEMPLATES_URL =
+  'https://raw.githubusercontent.com/YUKIKAGAMI0319/card-promo-rush/main/src/data/popular-promo-templates.json';
+
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -53,6 +56,11 @@ export function parseRemoteTemplatesCatalog(raw: unknown): PromoTemplatesCatalog
         item.requiredNetwork === 'AMEX'
           ? item.requiredNetwork
           : undefined,
+      cardKeywords: Array.isArray(item.cardKeywords)
+        ? item.cardKeywords
+            .filter((k): k is string => typeof k === 'string' && k.trim().length > 0)
+            .map((k) => k.trim())
+        : undefined,
       tag: item.tag.trim(),
       title: item.title.trim(),
       rewardSummary: item.rewardSummary.trim(),
@@ -84,26 +92,12 @@ export function parseRemoteTemplatesCatalog(raw: unknown): PromoTemplatesCatalog
   };
 }
 
-export async function fetchRemotePromoTemplatesAsync(
-  feedUrl: string
+async function fetchSingleFeedUrlAsync(
+  trimmed: string
 ): Promise<
   | { ok: true; catalog: PromoTemplatesCatalog }
   | { ok: false; message: string }
 > {
-  const trimmed = feedUrl.trim();
-  if (!trimmed) {
-    return {
-      ok: false,
-      message: '尚未設定 GitHub Pages 遠端網址，目前使用 App 內建範本庫。',
-    };
-  }
-  if (!/^https:\/\//i.test(trimmed)) {
-    return {
-      ok: false,
-      message: '遠端範本網址必須使用 https:// 開頭。',
-    };
-  }
-
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
@@ -116,7 +110,7 @@ export async function fetchRemotePromoTemplatesAsync(
     if (!res.ok) {
       return {
         ok: false,
-        message: `遠端伺服器回應 HTTP ${res.status}，請確認 GitHub Pages 已啟用且網址正確。`,
+        message: `遠端伺服器回應 HTTP ${res.status}。`,
       };
     }
     const json = (await res.json()) as unknown;
@@ -131,9 +125,41 @@ export async function fetchRemotePromoTemplatesAsync(
   } catch {
     return {
       ok: false,
-      message: '無法連線至 GitHub Pages，請檢查網路或網址後再試。',
+      message: '目前無法連線至雲端範本來源。',
     };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export async function fetchRemotePromoTemplatesAsync(
+  feedUrl: string
+): Promise<
+  | { ok: true; catalog: PromoTemplatesCatalog }
+  | { ok: false; message: string }
+> {
+  const trimmed = feedUrl.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      message: '尚未設定遠端網址，目前使用 App 內建範本庫。',
+    };
+  }
+  if (!/^https:\/\//i.test(trimmed)) {
+    return {
+      ok: false,
+      message: '遠端範本網址必須使用 https:// 開頭。',
+    };
+  }
+
+  const primary = await fetchSingleFeedUrlAsync(trimmed);
+  if (primary.ok) return primary;
+
+  // Seamless fallback to GitHub Raw feed if GitHub Pages is rebuilding or temporarily 404
+  if (trimmed === DEFAULT_REMOTE_TEMPLATES_URL && FALLBACK_REMOTE_TEMPLATES_URL) {
+    const fallback = await fetchSingleFeedUrlAsync(FALLBACK_REMOTE_TEMPLATES_URL);
+    if (fallback.ok) return fallback;
+  }
+
+  return primary;
 }

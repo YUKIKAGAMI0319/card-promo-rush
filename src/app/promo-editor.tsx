@@ -43,7 +43,10 @@ import {
   getQuotaStatus,
   pad2,
 } from '@/utils/promo-engine';
-import { filterTemplatesForUserCards } from '@/utils/promo-matcher';
+import {
+  filterTemplatesForSingleCard,
+  filterTemplatesForUserCards,
+} from '@/utils/promo-matcher';
 import {
   type PromoQuickTemplate,
   REMINDER_OFFSET_OPTIONS,
@@ -178,7 +181,9 @@ export default function PromoEditorModal() {
   // Bottom Sheet states for Template Picker & Card Picker
   const [templateSheetOpen, setTemplateSheetOpen] = useState(false);
   const [templateSearch, setTemplateSearch] = useState('');
-  const [showAllTemplates, setShowAllTemplates] = useState(false);
+  const [templateScope, setTemplateScope] = useState<'current_card' | 'my_cards' | 'all'>(
+    paramCardId ? 'current_card' : 'my_cards'
+  );
   const [selectedTemplateTag, setSelectedTemplateTag] = useState<string | null>(
     initialTemplate?.tag ?? null
   );
@@ -188,6 +193,11 @@ export default function PromoEditorModal() {
   const selectedCard = useMemo(
     () => cards.find((c) => c.id === effectiveCardId) ?? null,
     [cards, effectiveCardId]
+  );
+
+  const singleCardTemplates = useMemo(
+    () => filterTemplatesForSingleCard(promoTemplates, selectedCard),
+    [promoTemplates, selectedCard]
   );
 
   const templateMatchResult = useMemo(
@@ -205,11 +215,16 @@ export default function PromoEditorModal() {
     [templateMatchResult]
   );
 
+  const effectiveTemplateScope =
+    templateScope === 'current_card' && !selectedCard ? 'my_cards' : templateScope;
+
   const filteredTemplates = useMemo(() => {
     const baseList =
-      showAllTemplates || cards.length === 0
-        ? promoTemplates
-        : matchedTemplatesOnly;
+      effectiveTemplateScope === 'current_card'
+        ? singleCardTemplates
+        : effectiveTemplateScope === 'my_cards' && cards.length > 0
+          ? matchedTemplatesOnly
+          : promoTemplates;
     const q = templateSearch.trim().toLowerCase();
     if (!q) return baseList;
     return baseList.filter(
@@ -219,7 +234,14 @@ export default function PromoEditorModal() {
         t.title.toLowerCase().includes(q) ||
         t.rewardSummary.toLowerCase().includes(q)
     );
-  }, [templateSearch, showAllTemplates, cards.length, promoTemplates, matchedTemplatesOnly]);
+  }, [
+    templateSearch,
+    effectiveTemplateScope,
+    cards.length,
+    singleCardTemplates,
+    promoTemplates,
+    matchedTemplatesOnly,
+  ]);
 
   const filteredCards = useMemo(() => {
     const q = cardSearch.trim().toLowerCase();
@@ -513,7 +535,9 @@ export default function PromoEditorModal() {
                 numberOfLines={1}>
                 {selectedTemplateTag
                   ? `已套用：${selectedTemplateTag}（點此更換）`
-                  : `點此挑選已登錄卡片範本（適用 ${matchedTemplatesOnly.length} 款）`}
+                  : selectedCard && singleCardTemplates.length > 0
+                    ? `點此挑選「${selectedCard.cardName}」適用活動（${singleCardTemplates.length} 款）`
+                    : `點此挑選已登錄卡片活動（適用 ${matchedTemplatesOnly.length} 款）`}
               </Text>
               <ChevronDown
                 size={iconSize.sm}
@@ -1469,17 +1493,47 @@ export default function PromoEditorModal() {
               </Pressable>
             </View>
 
-            {/* Filter toggle: My Registered Cards Only vs All Banks + Manual Live Search */}
-            <View style={[styles.rowBetween, { gap: space.xs }]}>
-              <View style={[styles.rowInline, { gap: space.xs }]}>
+            {/* Filter toggle: Current Card vs All My Cards vs All Banks + Manual Live Search */}
+            <View style={[styles.rowBetween, { gap: space.xs, flexWrap: 'wrap' }]}>
+              <View style={[styles.rowInline, { gap: space.xs, flexWrap: 'wrap' }]}>
+                {selectedCard ? (
+                  <Pressable
+                    onPress={() => setTemplateScope('current_card')}
+                    style={[
+                      styles.choicePill,
+                      {
+                        backgroundColor:
+                          effectiveTemplateScope === 'current_card'
+                            ? colors.brand.primary
+                            : colors.bg.surfaceSubtle,
+                        borderRadius: radius.full,
+                      },
+                    ]}>
+                    <Text
+                      style={[
+                        type.micro,
+                        styles.tabular,
+                        {
+                          color:
+                            effectiveTemplateScope === 'current_card'
+                              ? colors.brand.onPrimary
+                              : colors.text.secondary,
+                          fontWeight: '600',
+                        },
+                      ]}>
+                      此卡適用 ({singleCardTemplates.length})
+                    </Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
-                  onPress={() => setShowAllTemplates(false)}
+                  onPress={() => setTemplateScope('my_cards')}
                   style={[
                     styles.choicePill,
                     {
-                      backgroundColor: !showAllTemplates
-                        ? colors.brand.primary
-                        : colors.bg.surfaceSubtle,
+                      backgroundColor:
+                        effectiveTemplateScope === 'my_cards'
+                          ? colors.brand.primary
+                          : colors.bg.surfaceSubtle,
                       borderRadius: radius.full,
                     },
                   ]}>
@@ -1488,23 +1542,25 @@ export default function PromoEditorModal() {
                       type.micro,
                       styles.tabular,
                       {
-                        color: !showAllTemplates
-                          ? colors.brand.onPrimary
-                          : colors.text.secondary,
+                        color:
+                          effectiveTemplateScope === 'my_cards'
+                            ? colors.brand.onPrimary
+                            : colors.text.secondary,
                         fontWeight: '600',
                       },
                     ]}>
-                    已登錄卡片 ({matchedTemplatesOnly.length})
+                    我的卡片 ({matchedTemplatesOnly.length})
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => setShowAllTemplates(true)}
+                  onPress={() => setTemplateScope('all')}
                   style={[
                     styles.choicePill,
                     {
-                      backgroundColor: showAllTemplates
-                        ? colors.brand.primary
-                        : colors.bg.surfaceSubtle,
+                      backgroundColor:
+                        effectiveTemplateScope === 'all'
+                          ? colors.brand.primary
+                          : colors.bg.surfaceSubtle,
                       borderRadius: radius.full,
                     },
                   ]}>
@@ -1513,9 +1569,10 @@ export default function PromoEditorModal() {
                       type.micro,
                       styles.tabular,
                       {
-                        color: showAllTemplates
-                          ? colors.brand.onPrimary
-                          : colors.text.secondary,
+                        color:
+                          effectiveTemplateScope === 'all'
+                            ? colors.brand.onPrimary
+                            : colors.text.secondary,
                         fontWeight: '600',
                       },
                     ]}>

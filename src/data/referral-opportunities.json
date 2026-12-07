@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-07",
+  "opportunities": [
+    {
+      "id": "mgm-sinopac-2026q4",
+      "bankName": "永豐銀行",
+      "cardName": "永豐 DAWAY 卡",
+      "referrerReward": "成功推薦 1 位新戶享 $300–$500 刷卡金（達標另享階梯加碼）",
+      "refereeReward": "新戶首刷禮＋指定行動支付加碼回饋",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/daway.html",
+      "notes": "可於永豐銀行官網／大咖 DACARD App 產生個人專屬 MGM 推薦連結（注意避免與外部通路首刷互斥）。"
+    },
+    {
+      "id": "mgm-esun-unicard-2026q4",
+      "bankName": "玉山銀行",
+      "cardName": "玉山 Unicard",
+      "referrerReward": "推薦新戶核卡首刷享玉山 e point 推薦禮",
+      "refereeReward": "新戶申辦享專屬首刷玉山 e point 加碼",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
+      "notes": "請開啟玉山 Wallet App 內「好友推薦」產生專屬辦卡連結。"
+    },
+    {
+      "id": "mgm-cathay-cube-2026q4",
+      "bankName": "國泰世華",
+      "cardName": "國泰 CUBE 卡",
+      "referrerReward": "推薦新戶核卡達標享小樹點（信用卡）回饋",
+      "refereeReward": "新戶核卡完成任務享首刷小樹點",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
+      "notes": "請於國泰世華 CUBE App 內取得專屬好友推薦連結。"
+    },
+    {
+      "id": "mgm-taishin-richart-2026q4",
+      "bankName": "台新銀行",
+      "cardName": "台新 Richart 卡",
+      "referrerReward": "透過好友推薦專案成功推薦新戶享台新 Point／刷卡金回饋",
+      "refereeReward": "新戶首刷禮與權益切換加碼",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/card/",
+      "notes": "可於 Richart Life App 查詢當期 MGM 推薦連結。"
+    },
+    {
+      "id": "mgm-ctbc-uniopen-2026q4",
+      "bankName": "中國信託",
+      "cardName": "中信 uniopen 聯名卡（鈦金卡）",
+      "referrerReward": "透過中信 Home Bank App 好友推薦享推薦點數／刷卡金回饋",
+      "refereeReward": "新戶首刷享 OPENPOINT 點數好禮",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index.html",
+      "notes": "可於中信 Home Bank App 產生個人專屬推薦連結（亦適用 LINE Pay 卡）。"
+    },
+    {
+      "id": "mgm-ubot-jihe-2026q4",
+      "bankName": "聯邦銀行",
+      "cardName": "聯邦吉鶴卡",
+      "referrerReward": "透過聯邦官網好友推薦專區成功推薦新戶享刷卡金回饋",
+      "refereeReward": "新戶核卡首刷滿額享即享券或刷卡金",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://card.ubot.com.tw/",
+      "notes": "請至聯邦銀行信用卡官網「好友推薦」專區產生推薦連結。"
+    },
+    {
+      "id": "mgm-amex-platinum-2026q4",
+      "bankName": "美國運通（AMEX）",
+      "cardName": "美國運通簽帳白金卡",
+      "referrerReward": "成功推薦親友核卡最高享數萬點會員酬賓積分",
+      "refereeReward": "新戶核卡達標享高額會員酬賓積分／刷卡金",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.americanexpress.com/zh-tw/credit-cards/all-cards/",
+      "notes": "pokem.tw 重點推薦高獎金 MGM 專案，持卡人可於 AE 官網登入取得專屬推薦連結。"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+name: Notify Pending Bank Referral (MGM) Opportunities
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "src/data/referral-opportunities.json"
+      - "src/data/recommended-cards.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync-referral-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create or update GitHub Issue for pending referral links
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const oppPath = 'src/data/referral-opportunities.json';
+            const recPath = 'src/data/recommended-cards.json';
+
+            if (!fs.existsSync(oppPath) || !fs.existsSync(recPath)) {
+              core.info('Missing referral-opportunities.json or recommended-cards.json, skipping.');
+              return;
+            }
+
+            const oppData = JSON.parse(fs.readFileSync(oppPath, 'utf8'));
+            const recData = JSON.parse(fs.readFileSync(recPath, 'utf8'));
+            const opportunities = Array.isArray(oppData.opportunities) ? oppData.opportunities : [];
+            const recCards = Array.isArray(recData.cards) ? recData.cards : [];
+
+            const norm = (s) =>
+              String(s || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[\s\-_／/+＋()（）信用卡聯名卡]+/g, '');
+
+            const enriched = opportunities.map((item) => {
+              const matchedRec = recCards.find(
+                (c) =>
+                  (norm(c.bankName).includes(norm(item.bankName)) ||
+                    norm(item.bankName).includes(norm(c.bankName))) &&
+                  (norm(c.cardName).includes(norm(item.cardName)) ||
+                    norm(item.cardName).includes(norm(c.cardName)))
+              );
+              const hasLink = Boolean(
+                matchedRec &&
+                  ((matchedRec.referralUrl || '').trim() ||
+                    (matchedRec.referralCode || '').trim())
+              );
+              return { ...item, hasLink, inRecommended: Boolean(matchedRec) };
+            });
+
+            const pending = enriched.filter((x) => !x.hasLink);
+            const completed = enriched.filter((x) => x.hasLink);
+
+            const ISSUE_TITLE = '[待補推薦連結] 全銀行信用卡推薦人（MGM）活動通知';
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.data.find((i) => i.title === ISSUE_TITLE);
+
+            if (opportunities.length === 0) {
+              core.info('No MGM referral opportunities recorded yet.');
+              return;
+            }
+
+            const formatLine = (item) => {
+              const check = item.hasLink ? 'x' : ' ';
+              const recStatus = item.hasLink
+                ? '已填入推薦連結'
+                : item.inRecommended
+                  ? '已在「找好卡」但尚未填推薦連結'
+                  : '尚未收錄至「找好卡」';
+              const referee = item.refereeReward ? ` ｜ 被推薦人：${item.refereeReward}` : '';
+              const notes = item.notes ? `\n  - 備註：${item.notes}` : '';
+              return `- [${check}] **${item.bankName}｜${item.cardName}**（${recStatus}）\n  - 推薦人回饋：${item.referrerReward}${referee}\n  - 活動期限：${item.validUntil} ｜ [官方活動頁](${item.sourceUrl})${notes}`;
+            };
+
+            const body = [
+              `> 自動更新日期：**${oppData.updatedAt}**`,
+              `> 本期偵測到 **${opportunities.length}** 筆銀行信用卡推薦人（MGM）活動，其中 **${pending.length}** 筆尚未補上你的推薦連結。`,
+              '',
+              '### 待補推薦連結（請至 `src/data/recommended-cards.json` 填入 `referralUrl` 或 `referralCode`）',
+              pending.length > 0 ? pending.map(formatLine).join('\n') : '_目前所有偵測到的推薦人活動皆已補齊推薦連結！_',
+              '',
+              '### 已完成推薦連結設定',
+              completed.length > 0 ? completed.map(formatLine).join('\n') : '_尚無已完成項目_',
+              '',
+              '---',
+              '補完後只要推送 `src/data/recommended-cards.json` 至 `main`，GitHub Pages 會自動同步至所有使用者的「找好卡」頁面，本清單也會自動更新打勾狀態。',
+            ].join('\n');
+
+            if (existing) {
+              const prevBody = existing.body || '';
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+              // Only post a notification comment when pending list changed and has pending items
+              if (pending.length > 0 && prevBody !== body) {
+                const summaryList = pending
+                  .map((p) => `- **${p.bankName} ${p.cardName}**：${p.referrerReward}（至 ${p.validUntil}）`)
+                  .join('\n');
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body: `🔔 **${oppData.updatedAt} 偵測到 ${pending.length} 筆待補推薦連結的銀行推薦人活動**：\n\n${summaryList}\n\n請至 \`src/data/recommended-cards.json\` 補上你的推薦連結或推薦碼。`,
+                });
+              }
+            } else if (pending.length > 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: ISSUE_TITLE,
+                body,
+              });
+            }

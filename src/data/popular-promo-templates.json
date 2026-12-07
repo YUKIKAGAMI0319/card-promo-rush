@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05",
-  "sourceNote": "依符碼記憶「每月登錄活動總整理」、各銀行官方公開登錄頁與 CardU 卡優網每週交叉比對更新（全銀行共享總表）",
+  "updatedAt": "2026-12-07",
+  "sourceNote": "依符碼記憶「每月登錄活動總整理」、寶可孟省錢記事本（pokem.tw）與各銀行官方公開登錄頁每週交叉比對更新（全銀行共享總表）",
   "templates": [
     {
       "id": "tpl-jcb-10",
@@ -1856,6 +1856,52 @@
       "quotaType": "unlimited",
       "notes": "開搶前準備：1. 預先登入「將來銀行 App」進入活動專區完成當月登錄（未於消費當月登錄恕無法補登）；2. 適用 LINE Pay、街口、icash Pay、外送、高鐵、旅遊與海外等指定通路單筆滿 NT$1,000；3. 每月加碼上限 225 N 點（刷 $5,000 封頂），活動至 2026/12/31 止。",
       "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "tpl-sinopac-ec-1231",
+      "bankName": "永豐銀行",
+      "tag": "永豐 12/31 網購分期滿額",
+      "title": "永豐信用卡 12 月網購雙12與特選通路分期滿額登錄",
+      "rewardSummary": "2026/12/31 14:00 開放登錄（先登錄先贏），momo 等指定網購分期滿額最高贈刷卡金",
+      "registrationUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/discount/list.html",
+      "scheduleType": "once",
+      "onceDate": "2026-12-31",
+      "hour": 14,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 預先登入永豐大咖 DACARD App 或備妥正卡人身分證字號；2. 12 月網購分期滿額登錄採先登錄先贏制，14:00 與 16:00 分批開放。",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "id": "tpl-esun-momo-1229",
+      "bankName": "玉山銀行",
+      "tag": "玉山 12/29 momo 雙12登錄",
+      "title": "玉山信用卡 12 月 momo 雙12購物盛典分期滿額登錄",
+      "rewardSummary": "2026/12/29 14:00 開放限量登錄，momo 購物網單筆分期滿額享最高玉山 e point 回饋",
+      "registrationUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/discount",
+      "scheduleType": "once",
+      "onceDate": "2026-12-29",
+      "hour": 14,
+      "minute": 0,
+      "reminderOffsets": [
+        30,
+        10,
+        5,
+        1,
+        0
+      ],
+      "quotaType": "total",
+      "maxQuota": 1,
+      "notes": "開搶前準備：1. 預先登入玉山 Wallet App 或備妥正卡人身分證字號與民國出生年月日；2. 限單筆分期達門檻，名額有限額滿即止。",
+      "verifiedAt": "2026-12-07"
     }
   ]
 }

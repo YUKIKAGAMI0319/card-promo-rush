@@ -48,25 +48,29 @@ async function checkUrlReachable(url: string): Promise<{
 }> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
+  const headers = {
+    'User-Agent':
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  };
   try {
-    let res = await fetch(url, {
-      method: 'HEAD',
-      redirect: 'manual',
-      signal: controller.signal,
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-      },
-    });
-    if (res.status === 405 || res.status === 403 || res.status === 400) {
+    let res: Response | null = null;
+    try {
+      res = await fetch(url, {
+        method: 'HEAD',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers,
+      });
+    } catch {
+      // Some bank servers (e.g. tcbbank) reset HEAD connections; fall back to GET.
+      res = null;
+    }
+    if (!res || res.status >= 400) {
       res = await fetch(url, {
         method: 'GET',
         redirect: 'manual',
         signal: controller.signal,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-        },
+        headers,
       });
     }
     if (res.status >= 200 && res.status < 400) {

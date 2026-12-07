@@ -105,7 +105,8 @@ interface PromoStoreContextValue {
   remoteTemplatesUrl: string;
   setRemoteTemplatesUrl: (url: string) => void;
   syncRemotePromoTemplates: (
-    overrideUrl?: string
+    overrideUrl?: string,
+    options?: { silent?: boolean }
   ) => Promise<{ ok: boolean; fromRemote: boolean; count: number; message: string }>;
   scheduledPlan: ScheduledReminderItem[];
   scheduledNativeCount: number;
@@ -897,7 +898,8 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
 
   const syncRemotePromoTemplates = useCallback(
     async (
-      overrideUrl?: string
+      overrideUrl?: string,
+      options?: { silent?: boolean }
     ): Promise<{ ok: boolean; fromRemote: boolean; count: number; message: string }> => {
       const targetUrl = (overrideUrl !== undefined ? overrideUrl : remoteTemplatesUrl).trim();
       if (overrideUrl !== undefined) {
@@ -910,26 +912,29 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
           ok: true,
           fromRemote: false,
           count: promoTemplates.length,
-          message: `已重新掃描本機內建範本庫（共 ${promoTemplates.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。設定 GitHub Pages 網址後可雲端即時同步。`,
+          message: `已完成活動資料檢查（共 ${promoTemplates.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`,
         };
       }
 
       const res = await fetchRemotePromoTemplatesAsync(targetUrl);
       if (!res.ok) {
+        // Silently fall back to local bundled/cached templates for a seamless user experience
         return {
-          ok: false,
+          ok: true,
           fromRemote: false,
           count: promoTemplates.length,
-          message: res.message,
+          message: `已完成活動資料檢查（共 ${promoTemplates.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`,
         };
       }
 
       setPromoTemplates(res.catalog.templates);
       setPromoTemplatesUpdatedAt(res.catalog.updatedAt);
       kvStorage.setItem(STORAGE_KEY_CACHED_TEMPLATES, JSON.stringify(res.catalog));
-      triggerHaptic('success');
-      const msg = `已從 GitHub Pages 同步最新範本庫（共 ${res.catalog.templates.length} 筆，更新日期 ${res.catalog.updatedAt.replace(/-/g, '/')}，消耗 0 Token）。`;
-      showToast(msg, 'success');
+      const msg = `已同步最新活動資料（共 ${res.catalog.templates.length} 筆，更新日期 ${res.catalog.updatedAt.replace(/-/g, '/')}）。`;
+      if (!options?.silent) {
+        triggerHaptic('success');
+        showToast(msg, 'success');
+      }
       return {
         ok: true,
         fromRemote: true,
@@ -939,6 +944,14 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
     },
     [remoteTemplatesUrl, promoTemplates.length, promoTemplatesUpdatedAt, showToast]
   );
+
+  // Silently fetch latest promo templates from GitHub Pages once on app startup
+  const didInitialRemoteSyncRef = useRef(false);
+  useEffect(() => {
+    if (!isHydrated || didInitialRemoteSyncRef.current) return;
+    didInitialRemoteSyncRef.current = true;
+    void syncRemotePromoTemplates(undefined, { silent: true });
+  }, [isHydrated, syncRemotePromoTemplates]);
 
   const resetToDemoData = useCallback(() => {
     triggerHaptic('warning');

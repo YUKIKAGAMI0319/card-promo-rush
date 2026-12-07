@@ -43,10 +43,16 @@ export function CreditCardVisual({
           boxShadow: compact ? undefined : heroShadow,
         },
       ]}>
-      {/* Soft top-right accent shape */}
+      {/* Soft luminous satin orbs */}
       <View
         style={[
           styles.accentOrb,
+          { backgroundColor: palette.secondaryBg },
+        ]}
+      />
+      <View
+        style={[
+          styles.accentOrbSecondary,
           { backgroundColor: palette.secondaryBg },
         ]}
       />
@@ -223,12 +229,21 @@ const styles = StyleSheet.create({
   },
   accentOrb: {
     position: 'absolute',
-    width: 176,
-    height: 176,
-    borderRadius: 88,
-    right: -48,
-    top: -56,
-    opacity: 0.42,
+    width: 184,
+    height: 184,
+    borderRadius: 92,
+    right: -46,
+    top: -62,
+    opacity: 0.45,
+  },
+  accentOrbSecondary: {
+    position: 'absolute',
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    left: -38,
+    bottom: -56,
+    opacity: 0.28,
   },
   topRow: {
     flexDirection: 'row',

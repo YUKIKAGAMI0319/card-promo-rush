@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE_JSON = path.join(ROOT, 'src/data/popular-promo-templates.json');
+const RECOMMENDED_JSON = path.join(ROOT, 'src/data/recommended-cards.json');
 const OUT_DIR = path.join(ROOT, 'pages-dist');
 
 function main() {
@@ -17,10 +18,22 @@ function main() {
     templates: { id: string; bankName?: string; tag: string; rewardSummary: string }[];
   };
 
+  const rawRec = fs.readFileSync(RECOMMENDED_JSON, 'utf8');
+  const parsedRec = JSON.parse(rawRec) as {
+    schemaVersion: number;
+    updatedAt: string;
+    cards: { id: string; bankName: string; cardName: string }[];
+  };
+
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(
     path.join(OUT_DIR, 'popular-promo-templates.json'),
     JSON.stringify(parsed, null, 2) + '\n',
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'recommended-cards.json'),
+    JSON.stringify(parsedRec, null, 2) + '\n',
     'utf8'
   );
   fs.writeFileSync(path.join(OUT_DIR, '.nojekyll'), '', 'utf8');
@@ -54,6 +67,7 @@ function main() {
     <div><strong>最後更新日期：</strong>${parsed.updatedAt}</div>
     <div><strong>收錄活動筆數：</strong>${parsed.templates.length} 筆</div>
     <div><strong>JSON Feed 連結：</strong><a href="./popular-promo-templates.json">./popular-promo-templates.json</a></div>
+    <div><strong>找好卡推薦 Feed（${parsedRec.cards.length} 張）：</strong><a href="./recommended-cards.json">./recommended-cards.json</a></div>
   </div>
   <h2>目前上架範本</h2>
   <ul>
@@ -65,7 +79,7 @@ function main() {
 
   fs.writeFileSync(path.join(OUT_DIR, 'index.html'), indexHtml, 'utf8');
   console.log(
-    `PASS: 已建置 GitHub Pages 靜態輸出至 ${OUT_DIR}（含 popular-promo-templates.json，共 ${parsed.templates.length} 筆）`
+    `PASS: 已建置 GitHub Pages 靜態輸出至 ${OUT_DIR}（含 popular-promo-templates.json ${parsed.templates.length} 筆、recommended-cards.json ${parsedRec.cards.length} 張）`
   );
 }
 

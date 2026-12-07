@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-06",
+  "disclosureNote": "透明聲明：本頁部分辦卡連結可能包含開發者推薦碼（合作推廣連結），透過推薦連結申辦不會影響你的核卡條件與官方權益，同時能支持本 App 免費維護與每週更新搶登錄資訊。你亦可隨時改用純官網連結申辦。",
+  "cards": [
+    {
+      "id": "rec-taishin-richart",
+      "rank": 1,
+      "domesticRank": 1,
+      "overseasRank": 8,
+      "bankCode": "812",
+      "bankName": "台新銀行",
+      "cardName": "台新 Richart 卡",
+      "network": "VISA",
+      "theme": "crimson",
+      "badge": "百搭",
+      "rewardHeadline": "最高 10%",
+      "scenarios": ["一般消費", "LINE Pay", "網購", "餐飲外送"],
+      "highlights": [
+        "整合多項熱門權益切換方案，涵蓋日常支付、網購與海外消費",
+        "搭配 Richart Life App 每月領券加碼，搶登錄活動多"
+      ],
+      "editorReview": {
+        "verdict": "一張整合多套權益的日常主力百搭卡，搭配 Richart 數位帳戶扣繳最省心。",
+        "prosTips": [
+          "已持有 Richart 數位帳戶並設定自動扣繳，可解鎖較高回饋級距，日常行動支付、網購與餐飲都能靠切換方案吃滿。",
+          "每月初記得打開 Richart Life App 領券中心，常有指定通路最高 8% 至 10% 的限時加碼券可疊加。"
+        ],
+        "pitfalls": [
+          "每日僅能選擇單一權益方案，若同一天同時有網購與實體百貨大額消費，記得錯開日期或改刷其他卡。",
+          "超商、全聯、各項稅費與公用事業代繳多數排除在一般加碼回饋外，刷之前務必先看通路排除清單。"
+        ]
+      },
+      "officialApplyUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/card/",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-ctbc-uniopen",
+      "rank": 2,
+      "domesticRank": 2,
+      "overseasRank": 5,
+      "bankCode": "822",
+      "bankName": "中國信託",
+      "cardName": "中信 uniopen 聯名卡（鈦金卡）",
+      "network": "Mastercard",
+      "theme": "titanium",
+      "badge": "統一神卡",
+      "rewardHeadline": "最高 11%",
+      "scenarios": ["一般消費", "超商量販", "網購", "餐飲外送"],
+      "highlights": [
+        "統一集團 7-ELEVEN、康是美、星巴克與博客來跨品牌最高 11% OPENPOINT",
+        "國外實體商店 3% 無上限，每月 1 日 icash2.0 自動加值搶登錄 10%"
+      ],
+      "editorReview": {
+        "verdict": "常去 7-ELEVEN、康是美、星巴克的統一生活圈神卡，國外實體 3% 無上限也很能打。",
+        "prosTips": [
+          "統一集團通路基本 3% 起，搭配跨品牌踩點任務與綁定 icash Pay／指定活動可疊加至最高 11% OPENPOINT。",
+          "每月 1 日記得設鬧鐘搶 icash2.0 自動加值 10% 登錄，日常超商小額付款回饋非常有感。"
+        ],
+        "pitfalls": [
+          "核卡後務必透過「中國信託銀行 App」連結你的 uniopen 會員帳號，否則消費點數無法自動入帳。",
+          "最高 11% 屬於跨品牌踩點任務與活動疊加級距，單純只刷單一門市不會直接拿到 11%，且加碼點數有月上限。"
+        ]
+      },
+      "officialApplyUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index.html",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-cathay-cube",
+      "rank": 3,
+      "domesticRank": 3,
+      "overseasRank": 6,
+      "bankCode": "013",
+      "bankName": "國泰世華",
+      "cardName": "國泰 CUBE 卡",
+      "network": "Mastercard",
+      "theme": "emerald",
+      "badge": "百搭",
+      "rewardHeadline": "最高 3.3%",
+      "scenarios": ["一般消費", "網購", "超商量販", "餐飲外送", "旅日韓"],
+      "highlights": [
+        "玩數位、樂饗購、趣旅行、集精選四大權益每日自由切換無上限",
+        "搭配 CUBE App 每週領券與大檔期網購滿額搶登錄"
+      ],
+      "editorReview": {
+        "verdict": "無腦高上限的國民百搭神卡，只要記得每天先切權益就不容易失手。",
+        "prosTips": [
+          "四大權益回饋無上限，大額網購、百貨血拼或機票訂房刷下去不用擔心爆月上限。",
+          "CUBE App 領券中心經常釋出期間限定加碼券（如餐飲、外送、百貨 5% 以上），消費前先領券再刷更賺。"
+        ],
+        "pitfalls": [
+          "必須持有國泰世華台幣帳戶（Level 2）才有 3% 起跳；若僅單純辦卡未開戶，基本權益只有 2%。",
+          "每天只能切換 1 次權益且以「當日最後一次切換」為準，同一天跨通路刷卡容易互搶權益，且小額消費易受小數點四捨五入影響。"
+        ]
+      },
+      "officialApplyUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-esun-unicard",
+      "rank": 4,
+      "domesticRank": 4,
+      "overseasRank": 4,
+      "bankCode": "808",
+      "bankName": "玉山銀行",
+      "cardName": "玉山 Unicard",
+      "network": "VISA",
+      "theme": "violet",
+      "badge": "高消費",
+      "rewardHeadline": "最高 4.5%",
+      "scenarios": ["一般消費", "LINE Pay", "網購", "旅日韓"],
+      "highlights": [
+        "百大特店支援簡單選、任意選、UP 選三方案，適合中高消費族群",
+        "搭配玉山 Wallet 綁定行動支付與每週限量領券"
+      ],
+      "editorReview": {
+        "verdict": "中高消費族群主力神卡，先算好 UP 選回本門檻與四捨五入規則再出手！",
+        "prosTips": [
+          "UP 選免費門檻須同時達「上月刷滿 NT$30,000」且「上月玉山平均資產滿 NT$300,000」；若以 149 點 e point 付費升級，對比任意選（1% 利差）當月百大特店刷滿 NT$14,900 即回本，對比簡單選（1.5% 利差）刷滿 NT$9,933 就回本，最高可刷至 NT$142,857 拿滿 5,000 點上限。",
+          "百大特店涵蓋 LINE Pay、全支付、街口、悠遊付等主流行動支付及 18 國國外實體消費；玉山 e point（1 點 = NT$1）在未出帳手動折抵上限僅 30%，改用「玉山 Wallet 掃碼支付」或 e 起購商城即可解鎖 100% 全額折抵！"
+        ],
+        "pitfalls": [
+          "升級 UP 選後當月無法降回，且系統預設「次月自動續訂扣點」，隔月若無大額消費務必於月底前手動取消訂閱。",
+          "回饋採「逐筆四捨五入」計算：已設自扣（1%）時單筆 NT$49 以下歸零；未設自扣（0.3%）時單筆 NT$166 以下直接歸零，不適合拿來刷超商飲料等極小額交易。",
+          "英、法、德、義實體消費與百大特店分期交易不計一般消費 1%，僅單獨享有百大加碼 2% 至 3.5%（分期以總額計算 1 次）。"
+        ]
+      },
+      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-ctbc-linepay",
+      "rank": 5,
+      "domesticRank": 5,
+      "bankCode": "822",
+      "bankName": "中國信託",
+      "cardName": "中信 LINE Pay 信用卡",
+      "network": "JCB",
+      "theme": "emerald",
+      "badge": "行動支付",
+      "rewardHeadline": "最高 10%",
+      "scenarios": ["LINE Pay", "一般消費", "JCB 搶登錄"],
+      "highlights": [
+        "同時提供 VISA / JCB / Mastercard 版本，JCB 版可參與每月 1 日悠遊 10% 搶登錄",
+        "每月 6 日指定通路加碼登錄最高享 10% LINE POINTS"
+      ],
+      "editorReview": {
+        "verdict": "搶登錄玩家必備的工具卡，挑對 JCB 晶緻版能同時吃下悠遊 10% 與 6 日加碼。",
+        "prosTips": [
+          "同卡種同時發行 VISA、JCB、Mastercard，建議優先申請 JCB 晶緻悠遊卡版本，除了每月 6 日 13:00 搶 10% 外，還能參加每月 1 日悠遊自動加值 10%。",
+          "若同時持有 VISA 與 JCB 兩張不同組織版本，可分別參加每月 6 日 10:00（VISA 5%）與 13:00（JCB 10%）兩場登錄。"
+        ],
+        "pitfalls": [
+          "國內一般消費基本僅 1% LINE POINTS，平時無腦刷偏弱，真正主力價值在於「每月 6 日搶登錄」與「JCB 10%」。",
+          "每月 6 日指定通路名額常在數分鐘內額滿，沒搶到登錄就只剩基本 1%，務必提前開好本 App 提醒。"
+        ]
+      },
+      "officialApplyUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index.html",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-ubot-jihe",
+      "rank": 6,
+      "domesticRank": 8,
+      "overseasRank": 1,
+      "bankCode": "803",
+      "bankName": "聯邦銀行",
+      "cardName": "聯邦吉鶴卡",
+      "network": "JCB",
+      "theme": "gold",
+      "badge": "旅日 / JCB",
+      "rewardHeadline": "最高 10%",
+      "scenarios": ["旅日韓", "JCB 搶登錄", "一般消費"],
+      "highlights": [
+        "日本國內消費高回饋且免切換，每月 15 日另享滿額與日本交通卡加碼登錄",
+        "JCB 晶緻悠遊卡版本可直接參與每月 1、11、21 日 JCB 悠遊自動加值 10%"
+      ],
+      "editorReview": {
+        "verdict": "旅日免切換＋JCB 悠遊 10% 雙棲神卡，去日本與國內搶加值都超好用。",
+        "prosTips": [
+          "日本實體與 Apple Pay（QUICPay）消費免切換權益即享高回饋，不需記複雜指定門市清單。",
+          "選悠遊卡版本可同步參與每月 1、11、21 日 09:00 的 JCB 晶緻卡悠遊自動加值 10%（每卡每年限 3 次）。"
+        ],
+        "pitfalls": [
+          "國內一般消費若未搭配聯邦 New New Bank 數位帳戶自動扣繳，回饋率會縮水，建議順手開戶設自扣。",
+          "每月 15 日的日本實體加碼與交通卡儲值加碼皆須準時登錄，且海外刷卡仍會收取 1.5% 國外交易手續費，試算淨回饋時記得扣除。"
+        ]
+      },
+      "officialApplyUrl": "https://card.ubot.com.tw/",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-sinopac-daway",
+      "rank": 7,
+      "domesticRank": 6,
+      "bankCode": "807",
+      "bankName": "永豐銀行",
+      "cardName": "永豐 DAWAY 卡",
+      "network": "VISA",
+      "theme": "emerald",
+      "badge": "LINE Pay",
+      "rewardHeadline": "最高 6%",
+      "scenarios": ["LINE Pay", "一般消費"],
+      "highlights": [
+        "主打 LINE Pay 綁定消費高回饋，日常小額付款無腦刷首選",
+        "搭配永豐每月 15 日「月月超級 Pay」活動可再疊加登錄回饋"
+      ],
+      "editorReview": {
+        "verdict": "重度 LINE Pay 使用者的懶人無腦卡，新戶上車效益最高。",
+        "prosTips": [
+          "日常飲料店、餐廳、網購只要支援 LINE Pay 就直接刷，不用每天切權益，搭配永豐每月 15 日超級 Pay 登錄還能再補一波。",
+          "建議同步開立永豐 DAWHO 數位帳戶設定自動扣繳，才能順利解鎖完整加碼等級。"
+        ],
+        "pitfalls": [
+          "最高回饋比例多數含「新戶加碼」或須達成指定任務等級，舊戶與超過每月加碼上限後會回歸基本回饋。",
+          "若消費場所不支援 LINE Pay 而改刷實體卡，回饋率相對普通，建議定位為專職 LINE Pay 卡。"
+        ]
+      },
+      "officialApplyUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/daway.html",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-fubon-j",
+      "rank": 8,
+      "overseasRank": 3,
+      "bankCode": "012",
+      "bankName": "台北富邦",
+      "cardName": "富邦 J Cash 卡",
+      "network": "JCB",
+      "theme": "ocean",
+      "badge": "日韓泰",
+      "rewardHeadline": "最高 6%",
+      "scenarios": ["旅日韓", "JCB 搶登錄"],
+      "highlights": [
+        "日、韓、泰實體店家最高 6% 回饋，每月 18–20 日享交通卡儲值與亞洲加碼登錄",
+        "JCB 悠遊版同時支援每月 JCB 悠遊自動加值 10% 活動"
+      ],
+      "editorReview": {
+        "verdict": "專攻日韓泰旅遊與日本交通卡儲值加碼的出國常客必備卡。",
+        "prosTips": [
+          "前往日本、韓國、泰國實體消費基本 3% 無上限，搶到每季限量登錄後可衝到最高 6%；綁 Apple Pay 儲值 Suica / PASMO / ICOCA 登錄後再加碼 7%。",
+          "JCB 悠遊版平時在國內也能用來搶每月 JCB 悠遊自動加值 10%，養卡成本低。"
+        ],
+        "pitfalls": [
+          "6% 加碼與交通卡 7% 都是「每季限量搶登錄」（每月 18–20 日 16:00 開放），沒搶到登錄就只有基本 3%。",
+          "國內一般消費僅 1%，不建議拿來當國內日常主力卡，定位為日韓泰旅遊＋搶登錄專卡最剛好。"
+        ]
+      },
+      "officialApplyUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-hsbc-liveplus",
+      "rank": 9,
+      "domesticRank": 7,
+      "overseasRank": 7,
+      "bankCode": "081",
+      "bankName": "滙豐銀行",
+      "cardName": "滙豐 Live+ 現金回饋卡",
+      "network": "VISA",
+      "theme": "crimson",
+      "badge": "餐飲購物",
+      "rewardHeadline": "最高 5.88%",
+      "scenarios": ["餐飲外送", "網購", "旅日韓"],
+      "highlights": [
+        "餐飲、購物、娛樂三大通路享高比例現金積點，海外指定國家餐飲再加碼",
+        "搭配滙豐每月 1 日分期與加油活動登錄更划算"
+      ],
+      "editorReview": {
+        "verdict": "聚餐外食族與百貨網購族的免切權益高回饋神卡，連出國吃餐廳也能賺。",
+        "prosTips": [
+          "餐飲、購物、娛樂三大高頻場景不用每天切權益即享高回饋，設定滙豐帳戶自動扣繳可再加碼 1%。",
+          "於日本、新加坡、馬來西亞等指定國家實體餐廳用餐再享精選餐飲加碼，出國吃大餐非常好用。"
+        ],
+        "pitfalls": [
+          "三大通路加碼設有每月回饋上限，遇到大額聚餐或 3C 採買前建議先估算是否已接近月上限。",
+          "次年起須留意年度消費滿額或電子帳單等免年費條件，且現金積點兌換或折抵規則須先在官網確認。"
+        ]
+      },
+      "officialApplyUrl": "https://www.hsbc.com.tw/credit-cards/products/live-plus/",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-esun-kumamon",
+      "rank": 10,
+      "overseasRank": 2,
+      "bankCode": "808",
+      "bankName": "玉山銀行",
+      "cardName": "玉山熊本熊卡",
+      "network": "JCB",
+      "theme": "crimson",
+      "badge": "旅日神卡",
+      "rewardHeadline": "最高 8.5%",
+      "scenarios": ["旅日韓", "JCB 搶登錄"],
+      "highlights": [
+        "日本指定藥妝、家電、交通卡儲值最高 8.5%，雙幣版免 1.5% 海外手續費",
+        "JCB 卡別可搭配 JCB 國際組織每月餐飲半價與旅遊滿額登錄"
+      ],
+      "editorReview": {
+        "verdict": "去日本逛藥妝、家電與儲值西瓜卡的超強旅日專卡，雙幣版還省 1.5% 手續費。",
+        "prosTips": [
+          "雙幣日圓版直接免收 1.5% 國外交易手續費，在松本清、唐吉訶德、BIC CAMERA 與日本交通卡儲值最高可拿 8.5%。",
+          "平時可在日圓匯率低點先於玉山外幣帳戶分批換匯，去日本刷卡直接扣日圓省匯差。"
+        ],
+        "pitfalls": [
+          "日本指定特店加碼 5% 須「事先完成活動登錄」且每期帳單有回饋上限，大買家電前要算好額度。",
+          "雙幣卡須先開立玉山外幣帳戶並確保帳戶內有足夠日圓扣款，若不想管理外幣帳戶則可改辦一般台幣版。"
+        ]
+      },
+      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon-card",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    }
+  ]
+}
