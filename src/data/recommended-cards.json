@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-07",
   "disclosureNote": "透明聲明：本頁部分辦卡連結可能包含開發者推薦碼（合作推廣連結），透過推薦連結申辦不會影響你的核卡條件與官方權益，同時能支持本 App 免費維護與每週更新搶登錄資訊。你亦可隨時改用純官網連結申辦。",
   "cards": [
     {
@@ -32,9 +32,10 @@
         ]
       },
       "officialApplyUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/card/",
-      "referralUrl": "",
+      "referralUrl": "https://www.taishinbank.com.tw/eService/CreditCardAP/apply/m.jsp?c=0F7744D608E04E33C3E35E3F90EF6D256DDFCF8C7AB104E928ED646BD71B6BFDF8EF46&appid=TSCMS",
       "referralCode": "",
-      "referralBenefitNote": ""
+      "referralBenefitNote": "",
+      "referralExpiresAt": "2026-12-31"
     },
     {
       "id": "rec-ctbc-uniopen",
@@ -132,9 +133,10 @@
         ]
       },
       "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
-      "referralUrl": "",
+      "referralUrl": "https://card.esunbank.com.tw/EsunCreditweb/txnproc/selApplyCard?PRJCD=APYCRD0070&param=981795672075697",
       "referralCode": "",
-      "referralBenefitNote": ""
+      "referralBenefitNote": "",
+      "referralExpiresAt": "2026-12-31"
     },
     {
       "id": "rec-ctbc-linepay",
@@ -197,9 +199,10 @@
         ]
       },
       "officialApplyUrl": "https://card.ubot.com.tw/",
-      "referralUrl": "",
+      "referralUrl": "https://card.ubot.com.tw/eCard/QRCard/ApplyUrl.aspx?KEY=59_A_2008060014_JHA__4712163549",
       "referralCode": "",
-      "referralBenefitNote": ""
+      "referralBenefitNote": "",
+      "referralExpiresAt": "2026-12-31"
     },
     {
       "id": "rec-sinopac-daway",

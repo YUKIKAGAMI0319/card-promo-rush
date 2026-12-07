@@ -631,9 +631,21 @@ for (const recCard of recCatalog.cards) {
 }
 
 // 未填推薦碼時必須自動降級為純官網模式（hasReferral = false）
-const firstCardLinks = resolveCardApplyLinks(recCatalog.cards[0]);
-assert.equal(firstCardLinks.hasReferral, false, '未填推薦碼時不應顯示含推薦碼狀態');
-assert.equal(firstCardLinks.primaryUrl, recCatalog.cards[0].officialApplyUrl);
+const firstCardLinks = resolveCardApplyLinks(recCatalog.cards[0], new Date('2026-12-07T00:00:00Z'));
+assert.equal(firstCardLinks.hasReferral, true, '台新 Richart 卡在推薦活動期內應啟用推薦連結');
+assert.ok(firstCardLinks.primaryUrl.includes('taishinbank.com.tw/eService'));
+
+// 若推薦活動過期（例如 2027-01-01），必須自動改回原本的官方網址且不再顯示含推薦碼字樣
+const expiredCardLinks = resolveCardApplyLinks(recCatalog.cards[0], new Date('2027-01-01T00:00:00Z'));
+assert.equal(expiredCardLinks.hasReferral, false, '推薦活動過期後應自動關閉推薦碼模式');
+assert.equal(expiredCardLinks.primaryUrl, recCatalog.cards[0].officialApplyUrl, '過期後應自動改回原本的官方申辦網址');
+
+// 未填推薦碼的卡片應維持純官網模式
+const noRefCard = recCatalog.cards.find((c) => !c.referralUrl && !c.referralCode);
+assert.ok(noRefCard);
+const noRefLinks = resolveCardApplyLinks(noRefCard);
+assert.equal(noRefLinks.hasReferral, false, '未填推薦碼時不應顯示含推薦碼狀態');
+assert.equal(noRefLinks.primaryUrl, noRefCard.officialApplyUrl);
 
 // 填入推薦碼與推薦連結後，應啟用雙軌模式（主連結走推薦連結、次連結保留純官網）
 const withRefLinks = resolveCardApplyLinks({

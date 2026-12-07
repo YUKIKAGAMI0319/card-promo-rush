@@ -45,6 +45,8 @@ export interface RecommendedCardItem {
   referralCode?: string;
   /** 選填：透過推薦碼申辦可額外獲得的新戶禮說明 */
   referralBenefitNote?: string;
+  /** 選填：推薦連結活動截止日（YYYY-MM-DD）；逾期後自動改回純官方連結並隱藏推薦碼提醒 */
+  referralExpiresAt?: string;
 }
 
 export interface RecommendedCardsCatalog {
@@ -177,6 +179,11 @@ export function parseRecommendedCardsCatalog(
         item.referralBenefitNote.trim()
           ? item.referralBenefitNote.trim()
           : undefined,
+      referralExpiresAt:
+        typeof item.referralExpiresAt === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.referralExpiresAt.trim())
+          ? item.referralExpiresAt.trim()
+          : undefined,
     });
   }
 
@@ -224,12 +231,23 @@ export function getRankedCardsBySegment(
     .sort((a, b) => a.rank - b.rank);
 }
 
+function formatLocalDateYmd(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 /**
  * Resolves the apply link mode for a recommended card.
  * Automatically downgrades to pure official mode when referralUrl & referralCode are empty
- * so users are never shown misleading referral badges or broken URLs.
+ * OR when referralExpiresAt has passed, so expired referral campaigns automatically revert
+ * to officialApplyUrl without manual intervention.
  */
-export function resolveCardApplyLinks(item: RecommendedCardItem): {
+export function resolveCardApplyLinks(
+  item: RecommendedCardItem,
+  now: Date = new Date()
+): {
   hasReferral: boolean;
   primaryUrl: string;
   officialUrl: string;
@@ -237,13 +255,16 @@ export function resolveCardApplyLinks(item: RecommendedCardItem): {
 } {
   const refUrl = item.referralUrl?.trim() ?? '';
   const refCode = item.referralCode?.trim() ?? '';
-  const hasReferral = Boolean(refUrl || refCode);
+  const isExpired = Boolean(
+    item.referralExpiresAt && formatLocalDateYmd(now) > item.referralExpiresAt
+  );
+  const hasReferral = !isExpired && Boolean(refUrl || refCode);
 
   return {
     hasReferral,
-    primaryUrl: refUrl || item.officialApplyUrl,
+    primaryUrl: hasReferral && refUrl ? refUrl : item.officialApplyUrl,
     officialUrl: item.officialApplyUrl,
-    referralCode: refCode || undefined,
+    referralCode: hasReferral && refCode ? refCode : undefined,
   };
 }
 
