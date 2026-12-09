@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-09",
   "disclosureNote": "透明聲明：本頁部分辦卡連結可能包含開發者推薦碼（合作推廣連結），透過推薦連結申辦不會影響你的核卡條件與官方權益，同時能支持本 App 免費維護與每週更新搶登錄資訊。你亦可隨時改用純官網連結申辦。",
   "cards": [
     {
@@ -15,7 +15,7 @@
       "theme": "crimson",
       "badge": "百搭",
       "rewardHeadline": "最高 10%",
-      "scenarios": ["一般消費", "LINE Pay", "網購", "餐飲外送"],
+      "scenarios": ["一般消費", "LINE Pay", "網購", "餐飲外送", "訂閱"],
       "highlights": [
         "整合多項熱門權益切換方案，涵蓋日常支付、網購與海外消費",
         "搭配 Richart Life App 每月領券加碼，搶登錄活動多"
@@ -31,7 +31,7 @@
           "超商、全聯、各項稅費與公用事業代繳多數排除在一般加碼回饋外，刷之前務必先看通路排除清單。"
         ]
       },
-      "officialApplyUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/card/",
+      "officialApplyUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "referralUrl": "https://www.taishinbank.com.tw/eService/CreditCardAP/apply/m.jsp?c=0F7744D608E04E33C3E35E3F90EF6D256DDFCF8C7AB104E928ED646BD71B6BFDF8EF46&appid=TSCMS",
       "referralCode": "",
       "referralBenefitNote": "",
@@ -82,7 +82,7 @@
       "theme": "emerald",
       "badge": "百搭",
       "rewardHeadline": "最高 3.3%",
-      "scenarios": ["一般消費", "網購", "超商量販", "餐飲外送", "旅日韓"],
+      "scenarios": ["一般消費", "網購", "超商量販", "餐飲外送", "寵物", "訂閱", "電玩", "旅日韓"],
       "highlights": [
         "玩數位、樂饗購、趣旅行、集精選四大權益每日自由切換無上限",
         "搭配 CUBE App 每週領券與大檔期網購滿額搶登錄"
@@ -149,7 +149,7 @@
       "theme": "emerald",
       "badge": "行動支付",
       "rewardHeadline": "最高 10%",
-      "scenarios": ["LINE Pay", "一般消費", "JCB 搶登錄"],
+      "scenarios": ["LINE Pay", "一般消費", "寵物", "JCB 搶登錄"],
       "highlights": [
         "同時提供 VISA / JCB / Mastercard 版本，JCB 版可參與每月 1 日悠遊 10% 搶登錄",
         "每月 6 日指定通路加碼登錄最高享 10% LINE POINTS"
@@ -215,6 +215,7 @@
       "theme": "emerald",
       "badge": "LINE Pay",
       "rewardHeadline": "最高 6%",
+      "rewardConditionNote": "含新戶",
       "scenarios": ["LINE Pay", "一般消費"],
       "highlights": [
         "主打 LINE Pay 綁定消費高回饋，日常小額付款無腦刷首選",
@@ -296,7 +297,7 @@
           "次年起須留意年度消費滿額或電子帳單等免年費條件，且現金積點兌換或折抵規則須先在官網確認。"
         ]
       },
-      "officialApplyUrl": "https://www.hsbc.com.tw/credit-cards/products/live-plus/",
+      "officialApplyUrl": "https://www.hsbc.com.tw/credit-cards/products/liveplus/",
       "referralUrl": "",
       "referralCode": "",
       "referralBenefitNote": ""
@@ -328,7 +329,135 @@
           "雙幣卡須先開立玉山外幣帳戶並確保帳戶內有足夠日圓扣款，若不想管理外幣帳戶則可改辦一般台幣版。"
         ]
       },
-      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon-card",
+      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-feib-happyplus",
+      "rank": 11,
+      "domesticRank": 9,
+      "bankCode": "805",
+      "bankName": "遠東商銀",
+      "cardName": "遠銀樂家＋卡",
+      "network": "Mastercard",
+      "theme": "crimson",
+      "badge": "寵物神卡",
+      "rewardHeadline": "最高 10%",
+      "scenarios": ["寵物", "超商量販", "一般消費"],
+      "highlights": [
+        "寵物公園、東森寵物、魚中魚、大樹寵物、毛孩市集及全台動物醫院最高 10% 回饋",
+        "同時涵蓋親子、量販超市與遠銀每月 5 日「放鬆+回饋」限量登錄"
+      ],
+      "editorReview": {
+        "verdict": "毛孩家庭公認的寵物消費首選神卡，從連鎖用品店到動物醫院看診都吃得到最高 10%！",
+        "prosTips": [
+          "涵蓋寵物公園、東森寵物、魚中魚、大樹寵物、汪喵星球、怪獸部落等主流用品店，且帳單名稱含「動物醫院／寵物醫院」皆認列。",
+          "加碼 9.5% 部分每月上限 NT$400（約可刷至 NT$4,210），日常補貨飼料、貓砂與定期健檢非常好用。"
+        ],
+        "pitfalls": [
+          "必須設定「遠東商銀帳戶自動扣繳」且當期一般消費達門檻（通常為 NT$3,000）才享完整加碼回饋。",
+          "結帳強烈建議直接「實體刷卡」，避免透過第三方行動支付導致特店代號改變而漏認列。"
+        ]
+      },
+      "officialApplyUrl": "https://www.feib.com.tw/introduce/cardInfo?type=1",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-esun-ecard-pet",
+      "rank": 12,
+      "domesticRank": 10,
+      "bankCode": "808",
+      "bankName": "玉山銀行",
+      "cardName": "玉山數位 e 卡（寵生活版）",
+      "network": "Mastercard",
+      "theme": "emerald",
+      "badge": "寵物 5%",
+      "rewardHeadline": "最高 5%",
+      "scenarios": ["寵物", "餐飲外送", "一般消費"],
+      "highlights": [
+        "東森寵物雲（含線上購物）、魚中魚、寵物公園最高 5% 現金回饋",
+        "同步涵蓋星巴克、路易莎、cama 咖啡與 IKEA、特力屋等居家通路"
+      ],
+      "editorReview": {
+        "verdict": "純數位秒核卡的寵物＋咖啡居家卡，適合習慣用行動支付在連鎖寵物店與線上補貨的飼主。",
+        "prosTips": [
+          "指定寵物通路（東森寵物雲、魚中魚、寵物公園）與咖啡居家最高 5%（加碼 4.5% 每期上限 NT$250，約可刷至 NT$5,555）。",
+          "無實體卡設計，核卡後可直接於玉山 Wallet App 查看卡號並綁定 Apple Pay / LINE Pay 立即開刷。"
+        ],
+        "pitfalls": [
+          "須同時申請「電子帳單」並設定「玉山臺幣帳戶自動扣繳」才享完整 5% 回饋。",
+          "因無實體塑膠卡片，若常去的動物醫院或傳統寵物店僅接受實體插卡刷卡，建議搭配遠銀樂家＋卡互補。"
+        ]
+      },
+      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/e-card",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-esun-ubear",
+      "rank": 13,
+      "domesticRank": 11,
+      "bankCode": "808",
+      "bankName": "玉山銀行",
+      "cardName": "玉山 U Bear 信用卡",
+      "network": "Mastercard",
+      "theme": "midnight",
+      "badge": "訂閱 / 電玩",
+      "rewardHeadline": "最高 10%",
+      "scenarios": ["訂閱", "電玩", "網購", "LINE Pay"],
+      "highlights": [
+        "Netflix、Disney+、Spotify、PlayStation、Nintendo、Steam 享 10% 現金回饋（當期直接折抵）",
+        "網購與行動支付享 3% 現金回饋，帳單即時折抵最直覺"
+      ],
+      "editorReview": {
+        "verdict": "影音訂閱與電玩玩家的必備神卡，Netflix、Steam、PSN、Switch 直接拿 10% 當期折抵！",
+        "prosTips": [
+          "10% 現金回饋遠高於海外請款 1.5% 手續費，淨賺約 8.5%，而且直接折抵當期帳單免手動兌點。",
+          "每月 NT$1,000 以內的串流月費與小額買遊戲非常夠用；超過上限的大額課金可搭配聯邦 LINE Bank 卡或國泰 CUBE 卡接力。"
+        ],
+        "pitfalls": [
+          "指定娛樂 10% 每期回饋上限為 NT$100（刷滿 NT$1,000 即達上限），買 3A 大作或季票前先算好當月餘額。",
+          "務必在 Netflix、Steam、PlayStation 等官網直接綁卡扣款，切勿透過 Apple App Store 或 Google Play 代扣，否則帳單名稱變成 Apple/Google 會拿不到 10%！"
+        ]
+      },
+      "officialApplyUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/u-bear",
+      "referralUrl": "",
+      "referralCode": "",
+      "referralBenefitNote": ""
+    },
+    {
+      "id": "rec-ubot-linebank",
+      "rank": 14,
+      "domesticRank": 12,
+      "bankCode": "803",
+      "bankName": "聯邦銀行",
+      "cardName": "聯邦 LINE Bank 聯名卡",
+      "network": "VISA",
+      "theme": "emerald",
+      "badge": "電玩高額度",
+      "rewardHeadline": "最高 5.5%",
+      "scenarios": ["電玩", "訂閱", "網購", "一般消費"],
+      "highlights": [
+        "Steam、PlayStation、Nintendo、Blizzard、Garena 與指定影音串流最高 5.5% 回饋",
+        "加碼每月上限 NT$300（最高可刷 NT$10,000），適合重度玩家與大額網購"
+      ],
+      "editorReview": {
+        "verdict": "重度電玩課金與多平台訂閱族的大額度救星，每月可刷到萬元不爆上限！",
+        "prosTips": [
+          "涵蓋 Steam、PSN、Switch、Blizzard、Garena 及 Netflix、Disney+、Spotify，加碼 3% 月上限 NT$300（可刷滿 NT$10,000），額度是 U Bear 的 10 倍。",
+          "海外直刷平台（如 Steam／Netflix 外幣請款）疊加國外基本回饋最高可衝到 5.5%，扣完 1.5% 手續費仍淨賺 4%。"
+        ],
+        "pitfalls": [
+          "須搭配 LINE Bank 帳戶自動扣繳才享完整加碼權益。",
+          "同樣須避開 Apple／Google Play 商店代扣，直接於遊戲平台官網或主機商店綁卡刷卡才能正確認列。"
+        ]
+      },
+      "officialApplyUrl": "https://card.ubot.com.tw/",
       "referralUrl": "",
       "referralCode": "",
       "referralBenefitNote": ""

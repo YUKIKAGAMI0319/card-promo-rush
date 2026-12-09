@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-09",
   "opportunities": [
     {
       "id": "mgm-sinopac-2026q4",
       "bankName": "永豐銀行",
       "cardName": "永豐 DAWAY 卡",
-      "referrerReward": "成功推薦 1 位新戶享 $300–$500 刷卡金（達標另享階梯加碼）",
-      "refereeReward": "新戶首刷禮＋指定行動支付加碼回饋",
+      "referrerReward": "成功推薦 1 位新戶享 $300 刷卡金，第 6 卡起升級每卡 $500 刷卡金",
+      "refereeReward": "新戶首刷禮三選一（$500 刷卡金等）＋指定行動支付加碼回饋",
       "validUntil": "2026-12-31",
-      "sourceUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/daway.html",
+      "sourceUrl": "https://bank.sinopac.com/sinopacBT/personal/credit-card/discount/953559172.html",
       "notes": "可於永豐銀行官網／大咖 DACARD App 產生個人專屬 MGM 推薦連結（注意避免與外部通路首刷互斥）。"
     },
     {
@@ -36,11 +36,11 @@
       "id": "mgm-taishin-richart-2026q4",
       "bankName": "台新銀行",
       "cardName": "台新 Richart 卡",
-      "referrerReward": "透過好友推薦專案成功推薦新戶享台新 Point／刷卡金回饋",
+      "referrerReward": "每推薦 1 位新戶享 300 點台新 Point（信用卡），達 2/5/10 卡加碼至 1,000/2,500/6,000 點，達 20/30 卡贈 AirPods Pro 3 / iPhone 17",
       "refereeReward": "新戶首刷禮與權益切換加碼",
       "validUntil": "2026-12-31",
-      "sourceUrl": "https://www.taishinbank.com.tw/TSB/personal/credit/card/",
-      "notes": "可於 Richart Life App 查詢當期 MGM 推薦連結。"
+      "sourceUrl": "https://www.taishinbank.com.tw/TSB/personal/common/bonus/TSBankBonus-002083/",
+      "notes": "活動至 2026/12/31（被推薦人須於 2027/1/12 前核卡），推薦人須於活動期間累積消費滿推薦卡數×$100，可於 Richart Life App 產生推薦連結。"
     },
     {
       "id": "mgm-ctbc-uniopen-2026q4",
@@ -66,11 +66,51 @@
       "id": "mgm-amex-platinum-2026q4",
       "bankName": "美國運通（AMEX）",
       "cardName": "美國運通簽帳白金卡",
-      "referrerReward": "成功推薦親友核卡最高享數萬點會員酬賓積分",
+      "referrerReward": "成功推薦 1 位親友新申辦簽帳白金卡／長榮簽帳白金卡享 50,000「會員酬賓」積分（活動期間最高享 200,000 積分）",
       "refereeReward": "新戶核卡達標享高額會員酬賓積分／刷卡金",
       "validUntil": "2026-12-31",
-      "sourceUrl": "https://www.americanexpress.com/zh-tw/credit-cards/all-cards/",
-      "notes": "pokem.tw 重點推薦高獎金 MGM 專案，持卡人可於 AE 官網登入取得專屬推薦連結。"
+      "sourceUrl": "https://www.americanexpress.com/zh-tw/campaigns/rcp-platinum/xsell-eight/upgrade-page/",
+      "notes": "2026/07/01–2026/12/31 專案，亦適用耀金卡與長榮簽帳金卡，持卡人可於 AE 官網登入取得專屬推薦連結。"
+    },
+    {
+      "id": "mgm-hsbc-liveplus-2026q4",
+      "bankName": "滙豐銀行",
+      "cardName": "滙豐 Live+ 現金回饋卡",
+      "referrerReward": "成功推薦 1 位新戶核卡並新增 1 筆一般消費享 $1,000 刷卡金（推薦人數無上限）",
+      "refereeReward": "新戶核卡 30 天內達標享 $1,000 首刷刷卡金（搭數位帳戶最高 $2,000）",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://card.apply.hsbc.com.tw/hsbcoa/mgm/index",
+      "notes": "推薦人須先於官網活動頁登錄產生專屬推薦連結，且活動期間須新增 1 筆不限金額一般消費。"
+    },
+    {
+      "id": "mgm-dbs-eco-2026q4",
+      "bankName": "星展銀行",
+      "cardName": "星展 eco 永續卡",
+      "referrerReward": "揪好友星動極速戰：推薦 2/5/10 人享一般消費 2%/5%/10% 刷卡金（上限 $1,000/$2,500/$5,000），達 8/50/180 點再贈盲盒、$20,000 旅遊金或 Gogoro",
+      "refereeReward": "新戶透過專屬推薦連結申辦正卡並於核卡後 30 日內任刷 1 筆享新戶禮",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.dbs.com.tw/personal-zh/cards/MGM/index.html",
+      "notes": "活動期間 2026/09/01–2026/12/31，推薦人須新增 1 筆不限金額一般消費，適用星展信用卡全系列正卡。"
+    },
+    {
+      "id": "mgm-feib-happyplus-2026q4",
+      "bankName": "遠東商銀",
+      "cardName": "遠銀樂家＋卡",
+      "referrerReward": "每成功推薦 1 卡享 $300 刷卡金（無上限），Q4 達 5 卡加碼 $700、達 10 卡加碼 $1,700",
+      "refereeReward": "新戶線上申辦指定遠銀卡並完成任務享新戶首刷好禮",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.feib.com.tw/upload/creditcard/MGM/index.html",
+      "notes": "活動至 2026/12/31（須於 2027/1/24 前核卡），推薦人推薦 N 卡須刷 N 筆一般消費；僅持有 Bankee 卡者不適用。"
+    },
+    {
+      "id": "mgm-rakuten-pandaj-2026q4",
+      "bankName": "台灣樂天信用卡",
+      "cardName": "樂天 Panda J 卡",
+      "referrerReward": "推薦新戶申辦樂天 Panda J 正卡並於核卡後 45 天內任刷 1 筆一般消費，推薦人享 $400 刷卡金（回饋無上限）",
+      "refereeReward": "享 Panda J 卡日韓泰實體 4%、指定行動支付／旅遊／加油 3% 回饋",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.card.rakuten.com.tw/corp/campaign/cpn.xhtml?code=2216",
+      "notes": "推薦人可於活動頁產生個人專屬推薦網址或 QR Code 分享給 180 天內未持卡之新戶。"
     }
   ]
 }
