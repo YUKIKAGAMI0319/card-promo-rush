@@ -112,7 +112,7 @@ function loadCachedCatalog(): RecommendedCardsCatalog {
     const raw = kvStorage.getItem(RECOMMENDED_CACHE_KEY);
     if (!raw) return BUNDLED_RECOMMENDED_CATALOG;
     const parsed = parseRecommendedCardsCatalog(JSON.parse(raw));
-    if (parsed && parsed.updatedAt >= BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
+    if (parsed && parsed.updatedAt > BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
       return parsed;
     }
   } catch {
@@ -172,7 +172,7 @@ export default function FindRewardsScreen() {
     let active = true;
     void fetchRemoteRecommendedCardsAsync().then((remote) => {
       if (!active || !remote) return;
-      if (remote.updatedAt >= BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
+      if (remote.updatedAt > BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
         setCatalog(remote);
         kvStorage.setItem(RECOMMENDED_CACHE_KEY, JSON.stringify(remote));
       }
@@ -226,6 +226,25 @@ export default function FindRewardsScreen() {
     .filter((m) => !isEpayItem(m.card))
     .slice(0, 8);
   const isUnownedExpanded = showUnowned || (!heroWinner && epayMatches.length === 0);
+
+  const generalFallbackList = useMemo(() => {
+    const trimmed = query.trim();
+    if (!trimmed || !/[\p{L}\p{N}]/u.test(trimmed)) return [];
+    if (heroWinner || epayMatches.length > 0 || unownedList.length > 0) return [];
+    const fallback = searchRewardCards(
+      fullPool,
+      '',
+      ['一般消費'],
+      (rec) => isRecommendedCardOwned(rec, cards),
+      cards,
+      lookupCatalogCardReward,
+      todayDate
+    );
+    return (fallback.ownedMatches.length > 0
+      ? fallback.ownedMatches
+      : fallback.unownedMatches
+    ).slice(0, 3);
+  }, [query, heroWinner, epayMatches.length, unownedList.length, fullPool, cards, todayDate]);
 
   const selectedMatch = useMemo(() => {
     if (!selectedCard) return null;
@@ -576,9 +595,69 @@ export default function FindRewardsScreen() {
               ]}>
               {unownedList.length > 0
                 ? '下方已為你列出全銀行最高回饋參考卡，也可至信用卡頁新增你已持有的卡片。'
-                : '試試看換個店家關鍵字，或點選上方其他消費類別。'}
+                : generalFallbackList.length > 0
+                  ? '查無此店家專屬加碼資料，下方已為你整理「一般消費／行動支付」最高回饋備援卡。'
+                  : '試試看換個店家關鍵字，或點選上方其他消費類別。'}
             </Text>
           </AppCard>
+        ) : null}
+
+        {generalFallbackList.length > 0 ? (
+          <View style={{ gap: space.xs }}>
+            <Text
+              style={[
+                type.caption,
+                { color: colors.text.secondary, fontWeight: '600' },
+              ]}>
+              一般消費／行動支付備援建議（{generalFallbackList.length}）
+            </Text>
+            {generalFallbackList.map((item) => (
+              <Pressable
+                key={`fallback-${item.card.id}`}
+                onPress={() => setSelectedCard(item.card)}
+                style={({ pressed }) => [
+                  styles.optionRow,
+                  {
+                    backgroundColor: colors.bg.surfaceElevated,
+                    borderColor: colors.border.subtle,
+                    borderRadius: radius.md,
+                    padding: space.sm,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text
+                    style={[type.headline, { color: colors.text.primary }]}
+                    numberOfLines={1}>
+                    {item.card.cardName}
+                  </Text>
+                  <Text
+                    style={[
+                      type.micro,
+                      { color: colors.text.secondary, lineHeight: 17 },
+                    ]}
+                    numberOfLines={2}>
+                    {item.merchants}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                  <Text
+                    style={[
+                      type.caption,
+                      styles.tabular,
+                      { color: colors.status.success, fontWeight: '700' },
+                    ]}>
+                    {item.rateLabel}
+                  </Text>
+                </View>
+                <ChevronRight
+                  size={iconSize.sm}
+                  color={colors.text.tertiary}
+                  strokeWidth={strokeWidth}
+                />
+              </Pressable>
+            ))}
+          </View>
         ) : null}
 
         {epayMatches.length > 0 ? (

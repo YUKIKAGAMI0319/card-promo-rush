@@ -74,7 +74,7 @@ function loadCachedCatalog(): RecommendedCardsCatalog {
     if (!raw) return BUNDLED_RECOMMENDED_CATALOG;
     const parsed = parseRecommendedCardsCatalog(JSON.parse(raw));
     if (!parsed) return BUNDLED_RECOMMENDED_CATALOG;
-    return parsed.updatedAt >= BUNDLED_RECOMMENDED_CATALOG.updatedAt
+    return parsed.updatedAt > BUNDLED_RECOMMENDED_CATALOG.updatedAt
       ? parsed
       : BUNDLED_RECOMMENDED_CATALOG;
   } catch {
@@ -128,7 +128,7 @@ export default function DiscoverScreen() {
     let active = true;
     fetchRemoteRecommendedCardsAsync().then((remote) => {
       if (!active || !remote) return;
-      if (remote.updatedAt >= BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
+      if (remote.updatedAt > BUNDLED_RECOMMENDED_CATALOG.updatedAt) {
         setCatalog(remote);
         kvStorage.setItem(RECOMMENDED_CACHE_KEY, JSON.stringify(remote));
       }

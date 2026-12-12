@@ -289,7 +289,7 @@ const EXACT_CARD_REWARDS: Record<string, CatalogCardRewardInfo> = {
   '星展饗樂生活卡': { rateLabel: '威秀 6 折起', rateValue: 4, summary: '威秀影城平日 6 折起、王品集團平日 9 折／生日買一送一' },
 
   // 812 台新銀行
-  '台新 Gogoro Rewards 聯名卡': { rateLabel: '最高 10%', rateValue: 10, summary: 'Gogoro 電池資費最高 10% 點數回饋、門市購車與保養加碼' },
+  '台新 Gogoro Rewards 聯名卡': { rateLabel: '最高 10%', rateValue: 10, summary: 'Gogoro 電池資費最高 10%（基本 4% 無上限＋加碼 6% 上限 200 點/月，需綁定 Gogoro Wallet 扣款）；門市購車與保養另享 2%–4% 點數回饋（至 2026/12/31）' },
   '台新新光三越聯名卡': { rateLabel: '最高 3%', rateValue: 3, summary: '新光三越館內週末加碼最高 1%～3%、館內折扣與免費停車' },
   '台新 SKM Park Outlets 聯名卡': { rateLabel: '最高 3%', rateValue: 3, summary: '高雄 SKM Park Outlets 館內消費優惠與免費停車' },
   '台新國泰航空世界卡': { rateLabel: '最優 $5/哩', rateValue: 6.5, summary: '越飛越有哩指定通路最優 NT$5/哩（含生日加碼）、一般消費 NT$22/哩' },

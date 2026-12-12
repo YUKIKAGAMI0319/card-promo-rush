@@ -1266,6 +1266,12 @@ const MERCHANT_QUERY_ALIASES: Record<string, string[]> = {
   netflix: ['netflix'],
   disney: ['disney+'],
   spotify: ['spotify'],
+  nintendo: ['nintendo', 'switch', '電玩'],
+  eshop: ['nintendo', '電玩'],
+  playstation: ['playstation', 'psn', '電玩'],
+  xbox: ['xbox', '電玩'],
+  'app store': ['app store', '電玩'],
+  'google play': ['google play', '電玩'],
   youtube: ['youtube'],
   寵物: ['寵物', '魚中魚', '毛孩', '動物醫院'],
   日本: ['日本', '日韓', '旅日韓'],
@@ -1407,6 +1413,11 @@ const FAMOUS_RESTAURANTS: FamousRestaurantDef[] = [
   { name: '肉多多火鍋', keywords: ['肉多多'], categoryLabel: '連鎖火鍋' },
   { name: '聚日式鍋物', keywords: ['聚日式鍋物', '聚火鍋'], categoryLabel: '連鎖火鍋' },
   { name: '青花驕麻辣鍋', keywords: ['青花驕'], categoryLabel: '連鎖火鍋' },
+  { name: '小蒙牛頂級麻辣養生鍋', keywords: ['小蒙牛'], categoryLabel: '連鎖火鍋' },
+  { name: '馬辣／新馬辣麻辣鍋', keywords: ['馬辣', '新馬辣', '問鼎'], categoryLabel: '連鎖火鍋' },
+  { name: '辛殿麻辣鍋', keywords: ['辛殿'], categoryLabel: '連鎖火鍋' },
+  { name: '這一鍋／這一小鍋', keywords: ['這一鍋', '這一小鍋'], categoryLabel: '連鎖火鍋' },
+  { name: '老四川／鼎王／無老鍋', keywords: ['老四川', '鼎王', '無老鍋', '詹記'], categoryLabel: '連鎖火鍋' },
   { name: '連鎖火鍋／涮涮鍋', keywords: ['火鍋', '涮涮鍋', '鍋物', '麻辣鍋', '壽喜燒'], categoryLabel: '連鎖火鍋' },
   { name: '頂呱呱', keywords: ['頂呱呱', 'tkk'], categoryLabel: '連鎖炸雞速食' },
   { name: '拿坡里披薩／炸雞', keywords: ['拿坡里'], categoryLabel: '連鎖炸雞速食' },
@@ -1662,7 +1673,12 @@ function findMatchedGasStation(rawQuery: string): GasStationBrandDef | null {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return null;
   const compact = q.replace(/\s+/g, '');
+  const isNonGasElectronics =
+    compact.includes('全國電子') || compact.includes('家電') || compact.includes('3c');
   for (const g of GAS_STATION_BRANDS) {
+    if (g.id === 'npc' && isNonGasElectronics) {
+      continue;
+    }
     if (
       g.keywords.some(
         (kw) =>
@@ -1693,6 +1709,10 @@ interface LifestyleCategoryDef {
     | 'eslite'
     | 'hilife'
     | 'okmart'
+    | 'home_furnishing'
+    | 'car_rental'
+    | 'ai_saas'
+    | 'tax'
     | 'fitness'
     | 'aimart'
     | 'tk3c'
@@ -1707,6 +1727,7 @@ interface LifestyleCategoryDef {
     | 'department_store'
     | 'insurance'
     | 'overseas_online'
+    | 'general_ec'
     | 'travel_tickets'
     | 'watsons'
     | 'cosmed'
@@ -1950,24 +1971,6 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
     keywords: ['機票', '買機票', '航空', '虎航', '台灣虎航', '國泰航空', '日航', 'jal', '全日空', 'ana', '樂桃', '酷航'],
     cards: {
       ...UNIVERSAL_AIRLINE_CARDS,
-      'ext-ctbc-chinaair': {
-        rateLabel: '最優 $9/哩',
-        rateValue: 6.5,
-        merchants: '限華航／華信官網專區 86–95折起＋2 倍哩程（鼎尊 $9/哩、璀璨 $10/哩、御璽 $15/哩，約當 4%–6% 等效回饋；至 2026/12/31）',
-        conditionNote: '限華航',
-      },
-      'ext-cathay-eva': {
-        rateLabel: '最優 $10/哩',
-        rateValue: 6,
-        merchants: '限長榮官網購票最優 NT$10/哩（年度加碼上限 15 萬哩，約當 4%–5.5% 等效回饋；至 2026/12/31）',
-        conditionNote: '限長榮',
-      },
-      'ext-esun-starlux': {
-        rateLabel: '最優 $5/哩',
-        rateValue: 6.5,
-        merchants: '限星宇官網購票最優 NT$10/哩、生日當月 $5/哩（約當 4%–8% 等效回饋；至 2026/12/31）',
-        conditionNote: '限星宇',
-      },
     },
   },
   {
@@ -2299,6 +2302,152 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
     },
   },
   {
+    id: 'home_furnishing',
+    label: '居家裝潢／生活家居（特力屋／宜得利／HOLA）',
+    keywords: ['特力屋', '宜得利', 'nitori', 'hola', '和樂', '生活工場', '詩肯', '居家', '家具', '裝潢', '五金'],
+    cards: {
+      'ext-sinopac-sport': {
+        rateLabel: '最高 5%',
+        rateValue: 5,
+        merchants: '特力屋／宜得利／HOLA 實體門市支援 Apple Pay／Google Pay 最高 5%（$5,000 內 5%、月上限 350 豐點；至 2026/12/31）',
+        conditionNote: '需達運動門檻',
+      },
+      'rec-esun-unicard': {
+        rateLabel: '最高 4.5%',
+        rateValue: 4.5,
+        merchants: '特力屋／宜得利／HOLA 百大特店 UP 選最高 4.5%（月上限 5,000 點，大額居家採買首選；至 2026/12/31）',
+      },
+      'rec-feib-happyplus': {
+        rateLabel: '最高 4%',
+        rateValue: 4,
+        merchants: '特力屋／居家量販指定通路最高 4%（需設定遠銀帳戶自動扣繳；至 2026/12/31）',
+        conditionNote: '需遠銀自扣',
+      },
+      'rec-taishin-richart': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: '特力屋／宜得利／HOLA 切「大筆刷」享 3.3% 台新 Point 無上限（至 2026/12/31）',
+      },
+      'rec-cathay-cube': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: '特力屋／宜得利／HOLA 百貨店切「樂饗購」最高 3.3% 小樹點無上限（至 2026/12/31）',
+      },
+      'ext-scb-linebank': {
+        rateLabel: '2% 無上限',
+        rateValue: 2,
+        merchants: '大額裝潢／家具採買不限通路 2% 現金回饋無上限，免切權益',
+      },
+    },
+  },
+  {
+    id: 'car_rental',
+    label: '租車／共享汽機車（iRent／和運／格上／GoShare）',
+    keywords: ['irent', '和運', '格上', 'goshare', 'wemo', '中租租車', '租車', '共享機車', '共享汽車'],
+    cards: {
+      'ext-ubot-mcard': {
+        rateLabel: '最高 6%',
+        rateValue: 6,
+        merchants: '和運／格上／中租等指定交通租車通路最高 6%（加碼上限 NT$300/月，可刷約 $5,000；至 2026/12/31）',
+      },
+      'rec-esun-ecard-pet': {
+        rateLabel: '最高 5%',
+        rateValue: 5,
+        merchants: 'iRent／GoShare／WeMo 等共享運具綠色消費指定通路最高 5%（至 2026/12/31）',
+      },
+      'ext-sinopac-sport': {
+        rateLabel: '最高 5%',
+        rateValue: 5,
+        merchants: '支援 Apple Pay／Google Pay 扣款之共享運具與租車最高 5%（$5,000 內 5%、月上限 350 豐點；至 2026/12/31）',
+        conditionNote: '需達運動門檻',
+      },
+      'rec-esun-unicard': {
+        rateLabel: '最高 4.5%',
+        rateValue: 4.5,
+        merchants: 'iRent／和運／格上／GoShare 百大特店 UP 選最高 4.5%（月上限 5,000 點；至 2026/12/31）',
+      },
+      'rec-taishin-richart': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: 'iRent／和運／格上租車切「天天刷」或「玩旅刷」最高 3.3% 無上限（至 2026/12/31）',
+      },
+      'rec-cathay-cube': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: 'iRent／和運／格上租車切「趣旅行」最高 3.3% 小樹點無上限（至 2026/12/31）',
+      },
+    },
+  },
+  {
+    id: 'ai_saas',
+    label: 'AI 訂閱／雲端軟體（ChatGPT／Claude／iCloud）',
+    keywords: ['chatgpt', 'openai', 'claude', 'anthropic', 'gemini', 'google one', 'icloud', 'microsoft 365', 'office 365', 'adobe', 'canva', 'notion', 'midjourney', 'ai訂閱', '雲端'],
+    cards: {
+      'rec-esun-unicard': {
+        rateLabel: '最高 4.5%',
+        rateValue: 4.5,
+        merchants: 'ChatGPT／Claude／iCloud／Google One 等指定數位訂閱 UP 選最高 4.5%（月上限 5,000 點，扣 1.5% 手續費淨賺 3%；至 2026/12/31）',
+      },
+      'rec-cathay-cube': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: 'ChatGPT／OpenAI／Claude／Adobe／Google One 切「玩數位」最高 3.3% 小樹點無上限（淨賺 1.8%；至 2026/12/31）',
+      },
+      'rec-taishin-richart': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: 'ChatGPT／Claude／AI 與雲端訂閱切「數趣刷」最高 3.3% 台新 Point 無上限（至 2026/12/31）',
+      },
+      'rec-esun-ubear': {
+        rateLabel: '最高 3%',
+        rateValue: 3,
+        merchants: 'ChatGPT／OpenAI／Adobe／Canva 官網直刷享 3% 當期折抵（月上限 NT$200，淨賺 1.5%，切勿透過 App Store 代扣；至 2026/12/31）',
+      },
+      'ext-scb-linebank': {
+        rateLabel: '3% 無上限',
+        rateValue: 3,
+        merchants: '海外 AI 與雲端軟體訂閱 3% 現金回饋無上限（扣 1.5% 手續費淨賺 1.5%，免切權益）',
+      },
+    },
+  },
+  {
+    id: 'tax',
+    label: '繳稅（綜所稅／牌照稅／房屋稅／地價稅）',
+    keywords: ['綜所稅', '綜合所得稅', '牌照稅', '使用牌照稅', '房屋稅', '地價稅', '燃料費', '汽燃費', '繳稅', '報稅'],
+    cards: {
+      'epay-taiwanpay': {
+        rateLabel: '最高 2% / 筆筆回饋',
+        rateValue: 2,
+        merchants: '台灣 Pay 掃碼繳牌照稅／房屋稅／地價稅／綜所稅，享公股銀行繳稅季加碼（一般信用卡直刷多排除回饋；至 2026/12/31）',
+        conditionNote: '需配公股銀行／繳稅季',
+      },
+      'epay-easywallet': {
+        rateLabel: '最高 2%',
+        rateValue: 2,
+        merchants: '悠遊付 App 繳牌照稅／房屋稅／地價稅／汽燃費，搭配繳稅季合作銀行加碼活動（至 2026/12/31）',
+        conditionNote: '需配繳稅季活動',
+      },
+      'epay-ipassmoney': {
+        rateLabel: '最高 1%',
+        rateValue: 1,
+        merchants: 'iPASS MONEY 生活繳費專區繳納牌照稅／房屋稅／地價稅／汽燃費，搭配銀行活動享綠點（至 2026/12/31）',
+        conditionNote: '一般信用卡直刷多無回饋',
+      },
+      'rec-esun-unicard': {
+        rateLabel: '分期 0 利率 / 0.2%',
+        rateValue: 0.2,
+        merchants: '繳稅季登錄享綜所稅／房屋稅／牌照稅分期 0 利率或指定比例回饋（一般消費權益排除稅款；至 2026/12/31）',
+        conditionNote: '稅款排除一般回饋',
+      },
+      'rec-taishin-richart': {
+        rateLabel: '分期 0 利率',
+        rateValue: 0.2,
+        merchants: '綜所稅／牌照稅／房屋稅享指定期數分期 0 利率，或留意拆單搭配超商行動支付檔期活動（至 2026/12/31）',
+        conditionNote: '稅款排除一般回饋',
+      },
+    },
+  },
+  {
     id: 'fitness',
     label: '健身房／運動中心',
     keywords: ['world gym', 'worldgym', '世界健身', '健身工廠', 'fitness factory', '成吉思汗', 'curves', '健身', '健身房', '運動中心', '國民運動中心'],
@@ -2447,34 +2596,34 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
   },
   {
     id: 'apparel',
-    label: '平價服飾（UNIQLO／GU／ZARA／NET）',
-    keywords: ['uniqlo', '優衣庫', 'gu', 'zara', 'h&m', 'net', 'muji', '無印良品', 'gap', 'lativ', '服飾', '買衣服', '衣服'],
+    label: '服飾／運動品牌（UNIQLO／Nike／Adidas／ZARA）',
+    keywords: ['uniqlo', '優衣庫', 'gu', 'zara', 'h&m', 'net', 'muji', '無印良品', 'gap', 'lativ', 'nike', 'adidas', 'new balance', 'puma', 'under armour', 'abc-mart', 'abcmart', '摩曼頓', '服飾', '買衣服', '衣服', '運動鞋', '球鞋'],
     cards: {
       'ext-sinopac-sport': {
         rateLabel: '最高 5%',
         rateValue: 5,
-        merchants: 'UNIQLO／GU／ZARA／NET／無印良品門市支援 Apple Pay／Google Pay 最高 5%（$5,000 內 5%、月上限 350 豐點；至 2026/12/31）',
+        merchants: 'UNIQLO／GU／ZARA／NET／Nike／Adidas／無印良品門市支援 Apple Pay／Google Pay 最高 5%（$5,000 內 5%、月上限 350 豐點；至 2026/12/31）',
         conditionNote: '需達運動門檻',
       },
       'rec-esun-unicard': {
         rateLabel: '最高 4.5%',
         rateValue: 4.5,
-        merchants: 'UNIQLO／GU／NET／無印良品等百大特店 UP 選最高 4.5%（月上限 5,000 點，任意選 3.5%；至 2026/12/31）',
+        merchants: 'UNIQLO／GU／NET／Nike／Adidas／無印良品等百大特店 UP 選最高 4.5%（月上限 5,000 點，任意選 3.5%；至 2026/12/31）',
       },
       'rec-taishin-richart': {
         rateLabel: '最高 3.3%',
         rateValue: 3.3,
-        merchants: 'UNIQLO／GU／ZARA／H&M／NET 切「大筆刷」享 3.3% 台新 Point 無上限（至 2026/12/31）',
+        merchants: 'UNIQLO／GU／ZARA／H&M／NET／運動品牌切「大筆刷」享 3.3% 台新 Point 無上限（至 2026/12/31）',
       },
       'rec-cathay-cube': {
         rateLabel: '最高 3.3%',
         rateValue: 3.3,
-        merchants: '百貨專櫃門市（UNIQLO／GU／無印良品等）切「樂饗購」最高 3.3% 小樹點無上限（至 2026/12/31）',
+        merchants: '百貨專櫃門市（UNIQLO／Nike／Adidas／無印良品等）切「樂饗購」最高 3.3% 小樹點無上限（至 2026/12/31）',
       },
       'ext-scb-linebank': {
-        rateLabel: '最高 2%',
+        rateLabel: '2% 無上限',
         rateValue: 2,
-        merchants: '各服飾品牌實體門市／官網一般消費 2% 現金回饋無上限',
+        merchants: '各服飾與運動品牌實體門市／官網一般消費 2% 現金回饋無上限',
       },
     },
   },
@@ -2790,6 +2939,49 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
     },
   },
   {
+    id: 'general_ec',
+    label: '國內網購平台（Yahoo／東森／樂天市場／Pinkoi／露天）',
+    keywords: ['yahoo', 'yahoo購物', '東森購物', 'etmall', '樂天市場', 'pinkoi', '露天', '露天拍賣', '生活市集', '松果購物'],
+    cards: {
+      'ext-chb-mygo': {
+        rateLabel: '最高 6%',
+        rateValue: 6,
+        merchants: 'Yahoo／東森／國內指定電商週末最高 6%（加碼上限 NT$300/月，平日基本 1%；至 2026/12/31）',
+        conditionNote: '限週末加碼',
+      },
+      'ext-hncb-sny': {
+        rateLabel: '最高 5%',
+        rateValue: 5,
+        merchants: 'Yahoo／東森／樂天市場／Pinkoi／露天等國內一般網購最高 5%（需設華南帳戶自扣與當期門檻；至 2026/12/31）',
+      },
+      'rec-esun-unicard': {
+        rateLabel: '最高 4.5%',
+        rateValue: 4.5,
+        merchants: 'Yahoo／東森／指定網購平台或綁行動支付 UP 選最高 4.5%（月上限 5,000 點；至 2026/12/31）',
+      },
+      'rec-taishin-richart': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: '國內各大網購平台切「數趣刷」最高 3.3% 台新 Point 無上限（至 2026/12/31）',
+      },
+      'rec-cathay-cube': {
+        rateLabel: '最高 3.3%',
+        rateValue: 3.3,
+        merchants: '指定網購平台切「玩數位」最高 3.3% 小樹點無上限（至 2026/12/31）',
+      },
+      'rec-esun-ubear': {
+        rateLabel: '3%',
+        rateValue: 3,
+        merchants: 'Yahoo／東森／樂天市場／Pinkoi／露天不限特定平台網購一律 3% 當期折抵（月上限 NT$200，可刷 $10,000；至 2026/12/31）',
+      },
+      'ext-scb-linebank': {
+        rateLabel: '2% 無上限',
+        rateValue: 2,
+        merchants: '不限網購平台國內線上消費一律 2% 現金回饋無上限，免切權益免登錄',
+      },
+    },
+  },
+  {
     id: 'travel_tickets',
     label: '旅遊票券／訂房平台（Klook／KKday／Agoda）',
     keywords: ['klook', 'kkday', 'agoda', 'booking', 'trip.com', '易遊網', '雄獅', '可樂旅遊', '旅遊票券', '訂房', '旅遊'],
@@ -2912,8 +3104,8 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
   },
   {
     id: 'drugstore',
-    label: '藥妝生活百貨',
-    keywords: ['寶雅', 'poya', '日藥本舖', '松本清', '藥妝', 'tomod'],
+    label: '藥妝美妝生活百貨',
+    keywords: ['寶雅', 'poya', '日藥本舖', '松本清', '藥妝', 'tomod', '小三美日', '美妝', 'sephora'],
     cards: {
       'ext-sinopac-sport': {
         rateLabel: '最高 5%',
@@ -3015,7 +3207,8 @@ const LIFESTYLE_CATEGORIES: LifestyleCategoryDef[] = [
       'ext-tcb-kanahei': {
         rateLabel: '最高 11%',
         rateValue: 11,
-        merchants: '50嵐／手搖店支援 LINE Pay／街口／台灣 Pay／悠遊付最高 11%（需達當月消費門檻）',
+        merchants: '50嵐／手搖店支援 LINE Pay／街口／台灣 Pay／悠遊付最高 11%（當期一般消費須滿 NT$2,999，行動支付加碼上限 NT$100/月；至 2026/12/31）',
+        conditionNote: '需滿 $2,999／上限 $100',
       },
       'ext-first-ileo': {
         rateLabel: '最高 10%',
@@ -3186,7 +3379,7 @@ function applyDayOfWeekRules(
     };
   }
 
-  if (cardId === 'ext-taishin-tk3c' && /燦坤/.test(`${scenario} ${entry.merchants}`)) {
+  if (cardId === 'ext-taishin-tk3c' && scenario !== '一般消費' && /燦坤/.test(`${scenario} ${entry.merchants}`)) {
     if (isWeekend) {
       return {
         ...entry,
@@ -3203,7 +3396,7 @@ function applyDayOfWeekRules(
     };
   }
 
-  if (cardId === 'ext-ctbc-cpc' && /中油/.test(`${scenario} ${entry.merchants}`)) {
+  if (cardId === 'ext-ctbc-cpc' && scenario !== '一般消費' && /中油/.test(`${scenario} ${entry.merchants}`)) {
     if (day === 1) {
       return {
         ...entry,
@@ -3220,7 +3413,7 @@ function applyDayOfWeekRules(
     };
   }
 
-  if (cardId === 'ext-cathay-formosa' && /台塑|台亞|福懋|西歐/.test(`${scenario} ${entry.merchants}`)) {
+  if (cardId === 'ext-cathay-formosa' && scenario !== '一般消費' && /台塑|台亞|福懋|西歐/.test(`${scenario} ${entry.merchants}`)) {
     if (day === 3) {
       return {
         ...entry,
@@ -3237,7 +3430,7 @@ function applyDayOfWeekRules(
     };
   }
 
-  if (cardId === 'ext-ubot-npc' && /全國/.test(`${scenario} ${entry.merchants}`)) {
+  if (cardId === 'ext-ubot-npc' && scenario !== '一般消費' && /全國/.test(`${scenario} ${entry.merchants}`)) {
     if (day === 2) {
       return {
         ...entry,
@@ -3353,6 +3546,7 @@ export function searchRewardCards<
         const cleanQ = query.trim();
         const shouldEchoBrand =
           cleanQ.length >= 2 &&
+          !lifeEntry.merchants.startsWith('限') &&
           !lifeEntry.merchants.toLowerCase().includes(cleanQ.toLowerCase());
         bestDetail = {
           scenario: matchedLifestyle.label,
