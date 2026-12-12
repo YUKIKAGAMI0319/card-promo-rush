@@ -21,6 +21,7 @@ import {
   PlusCircle,
   RefreshCw,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Smartphone,
   Sun,
@@ -746,6 +747,19 @@ export default function SettingsScreen() {
                       strokeWidth={strokeWidth}
                     />
                   )
+                }
+              />
+
+              <AppButton
+                variant="secondary"
+                label="手動瀏覽／補搜銀行登錄活動"
+                onPress={() => router.push('/card-promo-sync')}
+                icon={
+                  <Search
+                    size={iconSize.sm}
+                    color={colors.brand.onSoft}
+                    strokeWidth={strokeWidth}
+                  />
                 }
               />
 

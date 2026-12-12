@@ -133,7 +133,7 @@ function sanitizePromo(raw: unknown): PromoEvent | null {
     onceDate: typeof raw.onceDate === 'string' ? raw.onceDate : undefined,
     hour: Math.floor(raw.hour),
     minute: Math.floor(raw.minute),
-    reminderOffsets: reminderOffsets.length > 0 ? reminderOffsets : [5, 3, 1],
+    reminderOffsets: reminderOffsets.length > 0 ? reminderOffsets : [30, 5, 1],
     quotaType,
     maxQuota:
       quotaType === 'unlimited'

@@ -511,19 +511,6 @@ export default function BankCatalogModal() {
                     />
                   ))}
                 </View>
-
-                <AppButton
-                  variant="secondary"
-                  label="手動搜尋目前已登錄卡片的登錄活動"
-                  onPress={() => router.push('/card-promo-sync')}
-                  icon={
-                    <Search
-                      size={iconSize.sm}
-                      color={colors.brand.onSoft}
-                      strokeWidth={strokeWidth}
-                    />
-                  }
-                />
               </AppCard>
             ) : null}
 

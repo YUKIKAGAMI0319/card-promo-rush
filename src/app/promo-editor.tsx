@@ -158,8 +158,8 @@ export default function PromoEditorModal() {
           );
     }
     return isPro
-      ? [5, 3, 1]
-      : [5, 3, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo);
+      ? [30, 5, 1]
+      : [30, 5, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo);
   });
   const [quotaType, setQuotaType] = useState<QuotaLimitType>(() => {
     if (existing?.quotaType) return existing.quotaType;
@@ -400,8 +400,8 @@ export default function PromoEditorModal() {
         reminderOffsets.length > 0
           ? reminderOffsets
           : isPro
-            ? [5, 3, 1]
-            : [5, 3, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo),
+            ? [30, 5, 1]
+            : [30, 5, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo),
       quotaType,
       maxQuota: quotaType === 'unlimited' ? undefined : Math.max(1, maxQuota),
       enabled,

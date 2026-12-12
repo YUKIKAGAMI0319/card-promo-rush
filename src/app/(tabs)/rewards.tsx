@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import {
   AlertTriangle,
   BookOpen,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -98,6 +99,14 @@ const REWARD_CATEGORY_TILES: CategoryTileDef[] = [
   { id: 'travel', label: '交通旅遊', scenarios: ['旅日韓', '交通'], icon: 'travel' },
 ];
 
+function extractValidUntil(text: string): string {
+  const rangeMatch = text.match(/(202\d\/\d{1,2}\/\d{1,2}\s*[–-]\s*202\d\/\d{1,2}\/\d{1,2})/);
+  if (rangeMatch) return rangeMatch[1];
+  const untilMatch = text.match(/至\s*(202\d\/\d{1,2}\/\d{1,2})/);
+  if (untilMatch) return `至 ${untilMatch[1]}`;
+  return '至 2026/12/31（依發卡行公告為準）';
+}
+
 function loadCachedCatalog(): RecommendedCardsCatalog {
   try {
     const raw = kvStorage.getItem(RECOMMENDED_CACHE_KEY);
@@ -185,6 +194,12 @@ export default function FindRewardsScreen() {
     [activeTileId]
   );
 
+  const todayDate = useMemo(() => new Date(), []);
+  const todayBadgeText = useMemo(() => {
+    const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    return `${todayDate.getMonth() + 1}/${todayDate.getDate()}（${weekdays[todayDate.getDay()]}）`;
+  }, [todayDate]);
+
   const lookupResult = useMemo(
     () =>
       searchRewardCards(
@@ -193,15 +208,33 @@ export default function FindRewardsScreen() {
         activeTile.scenarios,
         (rec) => isRecommendedCardOwned(rec, cards),
         cards,
-        lookupCatalogCardReward
+        lookupCatalogCardReward,
+        todayDate
       ),
-    [fullPool, query, activeTile.scenarios, cards]
+    [fullPool, query, activeTile.scenarios, cards, todayDate]
   );
+
+  const isEpayItem = (card: RecommendedCardItem) =>
+    card.bankCode === 'EPAY' || card.id.startsWith('epay-');
 
   const heroWinner = lookupResult.ownedMatches[0] ?? null;
   const otherOwned = lookupResult.ownedMatches.slice(1);
-  const unownedList = lookupResult.unownedMatches.slice(0, 8);
-  const isUnownedExpanded = showUnowned || !heroWinner;
+  const epayMatches = lookupResult.unownedMatches.filter((m) =>
+    isEpayItem(m.card)
+  );
+  const unownedList = lookupResult.unownedMatches
+    .filter((m) => !isEpayItem(m.card))
+    .slice(0, 8);
+  const isUnownedExpanded = showUnowned || (!heroWinner && epayMatches.length === 0);
+
+  const selectedMatch = useMemo(() => {
+    if (!selectedCard) return null;
+    return (
+      lookupResult.ownedMatches.find((m) => m.card.id === selectedCard.id) ??
+      lookupResult.unownedMatches.find((m) => m.card.id === selectedCard.id) ??
+      null
+    );
+  }, [selectedCard, lookupResult]);
 
   const openUrlAsync = async (url: string) => {
     if (Platform.OS === 'web') {
@@ -267,10 +300,25 @@ export default function FindRewardsScreen() {
             gap: space.md,
           },
         ]}>
-        <View style={styles.headerRow}>
+        <View style={[styles.headerRow, { justifyContent: 'space-between', alignItems: 'center' }]}>
           <Text style={[type.display, { color: colors.text.primary }]}>
             找回饋
           </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              backgroundColor: colors.brand.soft,
+              borderRadius: radius.full,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+            }}>
+            <Calendar size={12} color={colors.brand.onSoft} strokeWidth={strokeWidth} />
+            <Text style={[type.micro, { color: colors.brand.onSoft, fontWeight: '600' }]}>
+              {todayBadgeText}
+            </Text>
+          </View>
         </View>
 
         <View
@@ -493,9 +541,17 @@ export default function FindRewardsScreen() {
                 numberOfLines={2}>
                 刷法提醒：{heroWinner.tip}
               </Text>
+              <Text
+                style={[
+                  type.micro,
+                  { color: colors.text.tertiary, lineHeight: 16 },
+                ]}
+                numberOfLines={1}>
+                優惠期限：{extractValidUntil(`${heroWinner.merchants} ${heroWinner.card.highlights.join(' ')}`)}
+              </Text>
             </View>
           </Pressable>
-        ) : (
+        ) : epayMatches.length === 0 ? (
           <AppCard
             style={{
               backgroundColor: colors.bg.surfaceSubtle,
@@ -523,7 +579,90 @@ export default function FindRewardsScreen() {
                 : '試試看換個店家關鍵字，或點選上方其他消費類別。'}
             </Text>
           </AppCard>
-        )}
+        ) : null}
+
+        {epayMatches.length > 0 ? (
+          <View style={{ gap: space.xs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Smartphone
+                size={14}
+                color={colors.brand.primary}
+                strokeWidth={strokeWidth}
+              />
+              <Text
+                style={[
+                  type.caption,
+                  { color: colors.brand.primary, fontWeight: '700' },
+                ]}>
+                推薦電子支付方式（{epayMatches.length}）
+              </Text>
+            </View>
+            {epayMatches.map((item) => (
+              <Pressable
+                key={item.card.id}
+                onPress={() => setSelectedCard(item.card)}
+                style={({ pressed }) => [
+                  styles.optionRow,
+                  {
+                    backgroundColor: colors.bg.surfaceElevated,
+                    borderColor: colors.border.subtle,
+                    borderRadius: radius.md,
+                    padding: space.sm,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text
+                    style={[type.headline, { color: colors.text.primary }]}
+                    numberOfLines={1}>
+                    {item.card.cardName}
+                  </Text>
+                  <Text
+                    style={[
+                      type.micro,
+                      { color: colors.text.secondary, lineHeight: 17 },
+                    ]}
+                    numberOfLines={2}>
+                    {item.merchants}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                  <Text
+                    style={[
+                      type.caption,
+                      styles.tabular,
+                      { color: colors.brand.primary, fontWeight: '700' },
+                    ]}>
+                    {item.rateLabel}
+                  </Text>
+                  {item.conditionNote ? (
+                    <View
+                      style={[
+                        styles.conditionPill,
+                        {
+                          backgroundColor: colors.status.warningSoft,
+                          borderRadius: radius.full,
+                        },
+                      ]}>
+                      <Text
+                        style={[
+                          type.micro,
+                          { color: colors.status.warning, fontWeight: '700' },
+                        ]}>
+                        {item.conditionNote}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <ChevronRight
+                  size={iconSize.sm}
+                  color={colors.text.tertiary}
+                  strokeWidth={strokeWidth}
+                />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
 
         {otherOwned.length > 0 ? (
           <View style={{ gap: space.xs }}>
@@ -707,6 +846,24 @@ export default function FindRewardsScreen() {
               </View>
             ) : null}
           </View>
+        ) : heroWinner ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              paddingVertical: space.xs,
+            }}>
+            <CheckCircle2
+              size={14}
+              color={colors.status.success}
+              strokeWidth={strokeWidth}
+            />
+            <Text style={[type.micro, { color: colors.text.tertiary }]}>
+              你已持有此通路全部推薦信用卡
+            </Text>
+          </View>
         ) : null}
       </ScrollView>
 
@@ -749,6 +906,75 @@ export default function FindRewardsScreen() {
                 createdAt: '',
               }}
             />
+
+            {selectedMatch ? (
+              <View
+                style={[
+                  styles.heroReminderBox,
+                  {
+                    backgroundColor: colors.brand.soft,
+                    borderColor: colors.border.subtle,
+                    borderRadius: radius.md,
+                    padding: space.sm,
+                    gap: 4,
+                  },
+                ]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Text
+                    style={[
+                      type.caption,
+                      { color: colors.brand.onSoft, fontWeight: '700' },
+                    ]}>
+                    本次查詢情境：{selectedMatch.matchedScenario}
+                  </Text>
+                  <Text
+                    style={[
+                      type.headline,
+                      styles.tabular,
+                      { color: colors.brand.primary, fontWeight: '800' },
+                    ]}>
+                    {selectedMatch.rateLabel}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    type.micro,
+                    { color: colors.brand.onSoft, lineHeight: 18 },
+                  ]}>
+                  {selectedMatch.merchants}
+                </Text>
+              </View>
+            ) : null}
+
+            <View
+              style={[
+                styles.heroReminderBox,
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: colors.bg.surfaceSubtle,
+                  borderColor: colors.border.subtle,
+                  borderRadius: radius.md,
+                  paddingHorizontal: space.sm,
+                  paddingVertical: space.xs,
+                  gap: 6,
+                },
+              ]}>
+              <Calendar
+                size={14}
+                color={colors.brand.primary}
+                strokeWidth={strokeWidth}
+              />
+              <Text
+                style={[
+                  type.micro,
+                  { color: colors.text.secondary, fontWeight: '600', flex: 1 },
+                ]}>
+                優惠有效期限：{extractValidUntil(
+                  `${selectedMatch?.merchants ?? ''} ${selectedCard.highlights.join(' ')}`
+                )}
+              </Text>
+            </View>
 
             <View style={{ gap: space.xs }}>
               <Text

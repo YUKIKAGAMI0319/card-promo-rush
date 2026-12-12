@@ -410,7 +410,7 @@ export function buildNotificationPlan(
     const rawOffsets =
       promo.reminderOffsets.length > 0
         ? [...new Set(promo.reminderOffsets)].sort((a, b) => b - a)
-        : [5, 3, 1];
+        : [30, 5, 1];
 
     const offsets =
       maxOffsetsPerPromo && rawOffsets.length > maxOffsetsPerPromo

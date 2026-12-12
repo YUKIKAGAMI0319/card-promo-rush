@@ -130,7 +130,7 @@ export const TAIWAN_BANKS = [
   '華南銀行',
 ] as const;
 
-export const DEFAULT_REMINDER_OFFSETS: number[] = [5, 3, 1];
+export const DEFAULT_REMINDER_OFFSETS: number[] = [30, 5, 1];
 
 export const REMINDER_OFFSET_OPTIONS: { value: number; label: string }[] = [
   { value: 60, label: '前 60 分鐘' },
@@ -246,7 +246,7 @@ export function createDemoData(now: Date = new Date()): {
       daysOfMonth: [1, 11, 21],
       hour: 9,
       minute: 0,
-      reminderOffsets: [5, 3, 1],
+      reminderOffsets: [30, 5, 1],
       quotaType: 'yearly',
       maxQuota: 3,
       registrations: [
@@ -280,7 +280,7 @@ export function createDemoData(now: Date = new Date()): {
       dayOfMonth: upcomingMonthlyDay,
       hour: 10,
       minute: 0,
-      reminderOffsets: [5, 3, 1],
+      reminderOffsets: [30, 5, 1],
       quotaType: 'unlimited',
       registrations: [],
       enabled: true,
@@ -298,7 +298,7 @@ export function createDemoData(now: Date = new Date()): {
       dayOfWeek: 3,
       hour: 10,
       minute: 0,
-      reminderOffsets: [5, 3, 1],
+      reminderOffsets: [30, 5, 1],
       quotaType: 'unlimited',
       registrations: [],
       enabled: true,

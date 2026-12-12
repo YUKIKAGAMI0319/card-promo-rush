@@ -1725,6 +1725,32 @@ export const EXTENDED_BANK_SCENARIO_CARDS: RecommendedCardItem[] = [
     },
     officialApplyUrl: 'https://www.kgibank.com.tw/zh-tw/personal/credit-card/list/eslite-card',
   },
+  {
+    id: 'ext-taishin-tk3c',
+    rank: 148,
+    bankCode: '812',
+    bankName: '台新銀行',
+    cardName: '台新燦坤生活聯名卡',
+    network: 'VISA',
+    theme: 'gold',
+    badge: '燦坤週末 2% 無上限',
+    rewardHeadline: '最高 2% 無上限',
+    scenarios: ['一般消費'],
+    highlights: [
+      '燦坤實體門市與燦坤線上購物：週末（週六、日）享 2% 燦坤 K 幣無上限、平日（週一至五）享 1% 燦坤 K 幣無上限，店外一般消費 0.3%（權益期間 2026/02/01–2027/07/31）',
+      'K 幣於帳單結帳日次日起 2 個工作天內匯入會員帳號，有效期限至次年 12/31，大額家電 3C 採買免煩惱上限'
+    ],
+    editorReview: {
+      verdict: '燦坤高單價家電與 3C 大額採買無上限回饋卡，記得挑週末結帳才享 2% K 幣。',
+      prosTips: [
+        '購買冷氣、冰箱、筆電等高單價 3C 家電時挑週末刷卡享 2% 燦坤 K 幣無上限，且搭配分期 0 利率。'
+      ],
+      pitfalls: [
+        '平日僅 1% K 幣、店外一般消費僅 0.3%，且當年累積之 K 幣於次年 12/31 到期歸零，務必記得折抵使用。'
+      ]
+    },
+    officialApplyUrl: 'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg007/card001/',
+  },
 ];
 
 export function getFullScenarioCardPool(

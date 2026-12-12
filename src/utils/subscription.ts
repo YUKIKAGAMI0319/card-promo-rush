@@ -29,7 +29,7 @@ export const CROSS_REGION_GRACE_DAYS = 7;
 export const FREE_TIER_LIMITS = {
   maxCards: 3,
   maxPromos: 5,
-  maxReminderOffsetsPerPromo: 2,
+  maxReminderOffsetsPerPromo: 3,
   maxQuotaTrackedPromos: 1,
   proOnlyCardThemes: ['gold', 'violet', 'titanium'] as CardThemeId[],
 } as const;
@@ -231,7 +231,7 @@ export function enforceFreeTierLimitsOnDowngrade(
 
       return {
         ...p,
-        reminderOffsets: nextOffsets.length > 0 ? nextOffsets : [3, 1],
+        reminderOffsets: nextOffsets.length > 0 ? nextOffsets : [30, 5, 1],
         quotaType: nextQuotaType,
         maxQuota: nextMaxQuota,
       };

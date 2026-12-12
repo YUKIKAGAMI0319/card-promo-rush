@@ -14,9 +14,12 @@ import {
   getUpcomingOccurrences,
 } from '../src/utils/promo-engine.ts';
 import {
+  buildAutoImportedPromosForCards,
   buildLivePromoSearchUrl,
+  buildPromoDedupKey,
   filterTemplatesForSingleCard,
   filterTemplatesForUserCards,
+  getMondayWeekKey,
 } from '../src/utils/promo-matcher.ts';
 import {
   getFullScenarioCardPool,
@@ -170,12 +173,12 @@ const freePlan = buildNotificationPlan(
   FREE_TIER_LIMITS.maxReminderOffsetsPerPromo
 );
 const proPlan = buildNotificationPlan([fiveStagePromo], [sampleCard], refFeb, 60, undefined);
-// For 4 occurrences: Free should schedule 4 * 2 = 8 alerts; Pro should schedule 4 * 5 = 20 alerts
-assert.equal(freePlan.length, 8);
+// For 4 occurrences: Free should schedule 4 * 3 = 12 alerts; Pro should schedule 4 * 5 = 20 alerts
+assert.equal(freePlan.length, 12);
 assert.equal(proPlan.length, 20);
 assert.deepEqual(
-  freePlan.slice(0, 2).map((x) => x.offsetMinutes),
-  [5, 0]
+  freePlan.slice(0, 3).map((x) => x.offsetMinutes),
+  [10, 5, 0]
 );
 assert.equal(canAddAnotherCard([sampleCard, sampleCard, sampleCard], false), false);
 assert.equal(canAddAnotherCard([sampleCard, sampleCard, sampleCard], true), true);
@@ -305,8 +308,8 @@ assert.deepEqual(
   '應移除綁定淘汰卡片的活動並僅保留最早 5 個活動'
 );
 assert.equal(downgraded.removedPromoCount, 2);
-assert.deepEqual(downgraded.promos[0].reminderOffsets, [5, 0], '提醒段數應縮減為最接近開搶的 2 段');
-assert.deepEqual(downgraded.promos[1].reminderOffsets, [1, 0]);
+assert.deepEqual(downgraded.promos[0].reminderOffsets, [10, 5, 0], '提醒段數應縮減為最接近開搶的 3 段');
+assert.deepEqual(downgraded.promos[1].reminderOffsets, [10, 1, 0]);
 assert.equal(downgraded.promos[0].quotaType, 'yearly', '最早的 1 項額度追蹤應保留');
 assert.equal(downgraded.promos[1].quotaType, 'unlimited', '第 2 項起的額度追蹤應取消');
 assert.equal(downgraded.promos[1].maxQuota, undefined);
@@ -727,4 +730,57 @@ assert.equal(ubearGaming?.effectiveRateValue, 10, '玉山 U Bear 電玩實際回
 
 console.log('✅ 測試 18 通過：「找好卡」Schema 驗證、推薦碼未填自動降級、全銀行單一通路實際回饋率排序與國內外分段排行邏輯正確！');
 
-console.log('🎉 所有排程、備份、退訂、跨區保護、14天試用、恢復購買、單卡配對、雲端同步與找好卡測試（18/18）100% 通過！');
+// 19. 測試新增卡片自動帶入搶登錄活動、去重、刪除後不重複帶入與每週一週期鍵
+const autoImportedFirst = buildAutoImportedPromosForCards(
+  [ctbcUniopenCard],
+  cardSpecificTemplates,
+  [],
+  { isPro: true }
+);
+assert.equal(
+  autoImportedFirst.length,
+  2,
+  '新增中信 uniopen 卡時應自動帶入 2 筆相符的搶登錄活動'
+);
+
+const autoImportedDup = buildAutoImportedPromosForCards(
+  [ctbcUniopenCard],
+  cardSpecificTemplates,
+  autoImportedFirst,
+  { isPro: true }
+);
+assert.equal(
+  autoImportedDup.length,
+  0,
+  '重複同步時不得重複帶入已存在的活動'
+);
+
+const dismissedKey = buildPromoDedupKey(
+  ctbcUniopenCard.id,
+  autoImportedFirst[0].title
+);
+const autoImportedAfterDelete = buildAutoImportedPromosForCards(
+  [ctbcUniopenCard],
+  cardSpecificTemplates,
+  [autoImportedFirst[1]],
+  { isPro: true, dismissedKeys: new Set([dismissedKey]) }
+);
+assert.equal(
+  autoImportedAfterDelete.length,
+  0,
+  '使用者手動刪除過的活動於後續自動同步時不得再重複帶入'
+);
+
+assert.equal(
+  getMondayWeekKey(new Date(2026, 11, 13)),
+  '2026-12-07',
+  '2026/12/13（週日）應對應當週週一 2026-12-07'
+);
+assert.equal(
+  getMondayWeekKey(new Date(2026, 11, 14)),
+  '2026-12-14',
+  '2026/12/14（週一）應進入新週期 2026-12-14'
+);
+console.log('✅ 測試 19 通過：新增卡片自動帶入活動、去重保護、手動刪除防重入與每週一同步週期鍵正確！');
+
+console.log('🎉 所有排程、備份、退訂、跨區保護、14天試用、恢復購買、單卡配對、雲端同步、找好卡與自動帶入測試（19/19）100% 通過！');

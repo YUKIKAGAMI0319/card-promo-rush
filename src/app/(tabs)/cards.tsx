@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
-import { ChevronRight, Crown, Minus, Plus, Search, Trash2 } from 'lucide-react-native';
+import { ChevronRight, Crown, Minus, Plus, Search, Trash2, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -105,8 +105,18 @@ export default function CardsWalletScreen() {
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [activeSegment, setActiveSegment] = useState<CardsSegmentKey>('wallet');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [cardQuery, setCardQuery] = useState('');
   const [now, setNow] = useState(() => new Date());
   const currentYear = now.getFullYear();
+
+  const filteredCards = useMemo(() => {
+    const q = cardQuery.trim().toLowerCase();
+    if (!q) return cards;
+    return cards.filter((c) => {
+      const haystack = `${c.bankName} ${c.cardName} ${c.lastFour ?? ''} ${c.network ?? ''} ${c.note ?? ''}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [cards, cardQuery]);
 
   useFocusEffect(
     useCallback(() => {
@@ -447,19 +457,42 @@ export default function CardsWalletScreen() {
         ) : (
           <>
             {cards.length > 0 ? (
-              <AppButton
-                variant="secondary"
-                label="手動搜尋目前已登錄卡片的登錄活動"
-                onPress={() => router.push('/card-promo-sync')}
-                icon={
-                  <Search
-                    size={iconSize.sm}
-                    color={colors.brand.onSoft}
-                    strokeWidth={strokeWidth}
-                  />
-                }
-          />
-        ) : null}
+              <View
+                style={[
+                  styles.cardSearchBar,
+                  {
+                    backgroundColor: colors.bg.surfaceSubtle,
+                    borderColor: colors.border.subtle,
+                    borderRadius: radius.full,
+                  },
+                ]}>
+                <Search
+                  size={iconSize.sm}
+                  color={colors.text.tertiary}
+                  strokeWidth={strokeWidth}
+                />
+                <TextInput
+                  value={cardQuery}
+                  onChangeText={setCardQuery}
+                  placeholder="搜尋銀行、卡名或末四碼（如 CUBE、Unicard）"
+                  placeholderTextColor={colors.text.tertiary}
+                  style={[
+                    type.body,
+                    { color: colors.text.primary, flex: 1, paddingVertical: 0 },
+                  ]}
+                  returnKeyType="search"
+                />
+                {cardQuery.length > 0 ? (
+                  <Pressable onPress={() => setCardQuery('')} hitSlop={8}>
+                    <X
+                      size={16}
+                      color={colors.text.tertiary}
+                      strokeWidth={strokeWidth}
+                    />
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
 
         {!isHydrated ? (
           <AppSkeletonList count={3} />
@@ -470,9 +503,23 @@ export default function CardsWalletScreen() {
             actionLabel="新增第一張信用卡"
             onAction={handlePressAddCard}
           />
+        ) : filteredCards.length === 0 ? (
+          <AppCard style={{ gap: space.xs, alignItems: 'center', paddingVertical: space.lg }}>
+            <Text style={[type.headline, { color: colors.text.primary }]}>
+              找不到符合「{cardQuery.trim()}」的信用卡
+            </Text>
+            <Text style={[type.caption, { color: colors.text.secondary }]}>
+              試試其他銀行名稱、卡名關鍵字或末四碼
+            </Text>
+          </AppCard>
         ) : (
           <View style={{ gap: space.md }}>
-            {cards.map((card) => {
+            {cardQuery.trim().length > 0 ? (
+              <Text style={[type.caption, { color: colors.text.secondary }]}>
+                符合「{cardQuery.trim()}」共 {filteredCards.length} 張卡片
+              </Text>
+            ) : null}
+            {filteredCards.map((card) => {
               const stat = cardStats.get(card.id) ?? { promoCount: 0, exhaustedCount: 0 };
               const isSelected = selectedCardId === card.id;
               return (
@@ -665,6 +712,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  cardSearchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   selectedPanelHeader: {
     flexDirection: 'row',

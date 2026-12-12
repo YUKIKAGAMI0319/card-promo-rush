@@ -1,4 +1,4 @@
-import type { CardNetwork, CreditCard } from '@/types/models';
+import type { CardNetwork, CreditCard, PromoEvent } from '@/types/models';
 import type { PromoQuickTemplate } from '@/utils/seed-data';
 
 export interface MatchedPromoTemplate {
@@ -260,4 +260,127 @@ export function buildLivePromoSearchUrl(
   const networkPart = card.network ? ` ${card.network}` : '';
   const query = `${year} ${card.bankName} ${card.cardName}${networkPart} 信用卡 活動登錄 官網`;
   return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+}
+
+export function buildPromoDedupKey(cardId: string, title: string): string {
+  return `${cardId}::${normalizeText(title)}`;
+}
+
+export function getMondayWeekKey(date: Date = new Date()): string {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diffToMonday);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+export interface AutoImportPromoOptions {
+  isPro: boolean;
+  maxFreePromos?: number;
+  maxFreeReminderOffsets?: number;
+  maxFreeQuotaTracked?: number;
+  dismissedKeys?: Set<string>;
+  idFactory?: (index: number) => string;
+  nowIso?: string;
+}
+
+export function buildAutoImportedPromosForCards(
+  targetCards: CreditCard[],
+  templates: PromoQuickTemplate[],
+  existingPromos: PromoEvent[],
+  options: AutoImportPromoOptions
+): PromoEvent[] {
+  if (targetCards.length === 0 || templates.length === 0) return [];
+
+  const maxFreePromos = options.maxFreePromos ?? 5;
+  const maxFreeReminderOffsets = options.maxFreeReminderOffsets ?? 3;
+  const maxFreeQuotaTracked = options.maxFreeQuotaTracked ?? 1;
+  const dismissedKeys = options.dismissedKeys ?? new Set<string>();
+  const nowIso = options.nowIso ?? new Date().toISOString();
+
+  const existingKeys = new Set<string>(
+    existingPromos.map((p) => buildPromoDedupKey(p.cardId, p.title))
+  );
+  let totalPromos = existingPromos.length;
+  let quotaTrackedCount = existingPromos.filter(
+    (p) => p.quotaType !== 'unlimited'
+  ).length;
+
+  const created: PromoEvent[] = [];
+  let seq = 0;
+
+  for (const card of targetCards) {
+    const matchedTemplates = filterTemplatesForSingleCard(templates, card);
+    for (const tpl of matchedTemplates) {
+      if (!options.isPro && totalPromos >= maxFreePromos) {
+        return created;
+      }
+
+      const dedupKey = buildPromoDedupKey(card.id, tpl.title);
+      if (existingKeys.has(dedupKey) || dismissedKeys.has(dedupKey)) {
+        continue;
+      }
+      existingKeys.add(dedupKey);
+
+      const rawOffsets =
+        tpl.reminderOffsets && tpl.reminderOffsets.length > 0
+          ? [...new Set(tpl.reminderOffsets)].sort((a, b) => b - a)
+          : [30, 5, 1];
+      const reminderOffsets = options.isPro
+        ? rawOffsets
+        : rawOffsets.slice(-maxFreeReminderOffsets);
+
+      const wantsQuota = tpl.quotaType !== 'unlimited';
+      const allowQuota =
+        options.isPro || (wantsQuota && quotaTrackedCount < maxFreeQuotaTracked);
+      const quotaType = allowQuota ? tpl.quotaType : 'unlimited';
+      const maxQuota =
+        quotaType === 'unlimited' ? undefined : (tpl.maxQuota ?? 3);
+
+      const daysOfMonth =
+        tpl.daysOfMonth && tpl.daysOfMonth.length > 0
+          ? [...new Set(tpl.daysOfMonth)].sort((a, b) => a - b)
+          : tpl.dayOfMonth
+            ? [tpl.dayOfMonth]
+            : [1];
+
+      const id = options.idFactory
+        ? options.idFactory(seq)
+        : `promo-auto-${Date.now()}-${seq}-${Math.random().toString(36).slice(2, 6)}`;
+      seq += 1;
+
+      created.push({
+        id,
+        cardId: card.id,
+        title: tpl.title.trim(),
+        rewardSummary: tpl.rewardSummary.trim(),
+        registrationUrl: tpl.registrationUrl?.trim() || undefined,
+        scheduleType: tpl.scheduleType,
+        dayOfMonth: daysOfMonth[0],
+        daysOfMonth,
+        dayOfWeek: tpl.dayOfWeek ?? 3,
+        onceDate: tpl.onceDate,
+        hour: tpl.hour,
+        minute: tpl.minute,
+        reminderOffsets,
+        quotaType,
+        maxQuota,
+        registrations: [],
+        enabled: true,
+        quickCopyText: card.lastFour?.trim() || undefined,
+        notes: tpl.notes?.trim() || undefined,
+        createdAt: nowIso,
+      });
+
+      totalPromos += 1;
+      if (quotaType !== 'unlimited') {
+        quotaTrackedCount += 1;
+      }
+    }
+  }
+
+  return created;
 }

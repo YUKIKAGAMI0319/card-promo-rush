@@ -36,6 +36,10 @@ import {
 } from '@/utils/notifications';
 import { getPeriodKey, getQuotaStatus } from '@/utils/promo-engine';
 import {
+  buildAutoImportedPromosForCards,
+  buildPromoDedupKey,
+} from '@/utils/promo-matcher';
+import {
   DEFAULT_REMOTE_TEMPLATES_URL,
   fetchRemotePromoTemplatesAsync,
   parseRemoteTemplatesCatalog,
@@ -66,6 +70,8 @@ const STORAGE_KEY_PURCHASE_RECEIPT = 'cpr_v1_purchase_receipt';
 const STORAGE_KEY_WISHES = 'cpr_v1_wishes';
 const STORAGE_KEY_REMOTE_TEMPLATES_URL = 'cpr_v1_remote_templates_url';
 const STORAGE_KEY_CACHED_TEMPLATES = 'cpr_v1_cached_templates';
+const STORAGE_KEY_DISMISSED_AUTO_PROMOS = 'cpr_v1_dismissed_auto_promos';
+const MAX_WALLET_CARDS_FOR_SILENT_AUTO_SYNC = 50;
 
 export interface NewCardInput {
   bankName: string;
@@ -198,6 +204,9 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardsRef = useRef<CreditCard[]>([]);
   const promosRef = useRef<PromoEvent[]>([]);
+  const promoTemplatesRef = useRef<PromoQuickTemplate[]>(PROMO_QUICK_TEMPLATES);
+  const subscriptionRef = useRef<SubscriptionState>({ planId: 'free', isPro: false });
+  const dismissedAutoKeysRef = useRef<Set<string>>(new Set());
   const syncGenerationRef = useRef(0);
 
   useEffect(() => {
@@ -207,6 +216,14 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     promosRef.current = promos;
   }, [promos]);
+
+  useEffect(() => {
+    promoTemplatesRef.current = promoTemplates;
+  }, [promoTemplates]);
+
+  useEffect(() => {
+    subscriptionRef.current = subscription;
+  }, [subscription]);
 
   useEffect(() => {
     return () => {
@@ -306,6 +323,20 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
           }
         } catch {
           // Ignore corrupted cached templates and keep bundled fallback
+        }
+      }
+
+      const savedDismissed = kvStorage.getItem(STORAGE_KEY_DISMISSED_AUTO_PROMOS);
+      if (savedDismissed) {
+        try {
+          const parsedKeys = JSON.parse(savedDismissed) as unknown;
+          if (Array.isArray(parsedKeys)) {
+            dismissedAutoKeysRef.current = new Set(
+              parsedKeys.filter((k): k is string => typeof k === 'string')
+            );
+          }
+        } catch {
+          // Ignore malformed dismissed keys
         }
       }
 
@@ -433,9 +464,30 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
         createdAt: new Date().toISOString(),
       };
       setCards((prev) => [created, ...prev]);
-      showToast(
-        `已新增信用卡「${created.cardName}${created.network ? ` (${created.network})` : ''}」`
+
+      const autoPromos = buildAutoImportedPromosForCards(
+        [created],
+        promoTemplatesRef.current,
+        promosRef.current,
+        {
+          isPro: subscriptionRef.current.isPro,
+          maxFreePromos: FREE_TIER_LIMITS.maxPromos,
+          maxFreeReminderOffsets: FREE_TIER_LIMITS.maxReminderOffsetsPerPromo,
+          maxFreeQuotaTracked: FREE_TIER_LIMITS.maxQuotaTrackedPromos,
+          dismissedKeys: dismissedAutoKeysRef.current,
+        }
       );
+
+      if (autoPromos.length > 0) {
+        setPromos((prev) => [...autoPromos, ...prev]);
+        showToast(
+          `已新增「${created.cardName}${created.network ? ` (${created.network})` : ''}」，並自動帶入 ${autoPromos.length} 筆搶登錄活動`
+        );
+      } else {
+        showToast(
+          `已新增信用卡「${created.cardName}${created.network ? ` (${created.network})` : ''}」`
+        );
+      }
       return created;
     },
     [showToast]
@@ -617,7 +669,7 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
         reminderOffsets:
           input.reminderOffsets.length > 0
             ? [...new Set(input.reminderOffsets)].sort((a, b) => b - a)
-            : [5, 3, 1],
+            : [30, 5, 1],
         quotaType: input.quotaType,
         maxQuota: input.quotaType === 'unlimited' ? undefined : (input.maxQuota ?? 3),
         registrations: backfillRecords,
@@ -687,6 +739,16 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
   const deletePromo = useCallback(
     (id: string) => {
       triggerHaptic('warning');
+      const target = promosRef.current.find((p) => p.id === id);
+      if (target) {
+        dismissedAutoKeysRef.current.add(
+          buildPromoDedupKey(target.cardId, target.title)
+        );
+        kvStorage.setItem(
+          STORAGE_KEY_DISMISSED_AUTO_PROMOS,
+          JSON.stringify([...dismissedAutoKeysRef.current])
+        );
+      }
       setPromos((prev) => prev.filter((p) => p.id !== id));
       showToast('已刪除優惠活動與鬧鐘', 'warning');
     },
@@ -955,6 +1017,33 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
     kvStorage.setItem(STORAGE_KEY_REMOTE_TEMPLATES_URL, trimmed);
   }, []);
 
+  const importNewPromosForOwnedCards = useCallback(
+    (templates: PromoQuickTemplate[], options?: { allowLargeWallet?: boolean }): number => {
+      const owned = cardsRef.current;
+      if (owned.length === 0) return 0;
+      if (!options?.allowLargeWallet && owned.length > MAX_WALLET_CARDS_FOR_SILENT_AUTO_SYNC) {
+        return 0;
+      }
+      const newPromos = buildAutoImportedPromosForCards(
+        owned,
+        templates,
+        promosRef.current,
+        {
+          isPro: subscriptionRef.current.isPro,
+          maxFreePromos: FREE_TIER_LIMITS.maxPromos,
+          maxFreeReminderOffsets: FREE_TIER_LIMITS.maxReminderOffsetsPerPromo,
+          maxFreeQuotaTracked: FREE_TIER_LIMITS.maxQuotaTrackedPromos,
+          dismissedKeys: dismissedAutoKeysRef.current,
+        }
+      );
+      if (newPromos.length > 0) {
+        setPromos((prev) => [...newPromos, ...prev]);
+      }
+      return newPromos.length;
+    },
+    []
+  );
+
   const syncRemotePromoTemplates = useCallback(
     async (
       overrideUrl?: string,
@@ -967,30 +1056,52 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
       }
 
       if (!targetUrl) {
+        const addedCount = importNewPromosForOwnedCards(promoTemplatesRef.current);
+        const msg =
+          addedCount > 0
+            ? `已檢查最新活動，並自動為您的卡片帶入 ${addedCount} 筆新搶登錄提醒！`
+            : `已完成活動資料檢查（共 ${promoTemplatesRef.current.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`;
+        if (addedCount > 0 || !options?.silent) {
+          triggerHaptic('success');
+          showToast(msg, 'success');
+        }
         return {
           ok: true,
           fromRemote: false,
-          count: promoTemplates.length,
-          message: `已完成活動資料檢查（共 ${promoTemplates.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`,
+          count: promoTemplatesRef.current.length,
+          message: msg,
         };
       }
 
       const res = await fetchRemotePromoTemplatesAsync(targetUrl);
       if (!res.ok) {
-
+        const addedCount = importNewPromosForOwnedCards(promoTemplatesRef.current);
+        const msg =
+          addedCount > 0
+            ? `已檢查本地活動庫，並自動為您的卡片帶入 ${addedCount} 筆搶登錄提醒！`
+            : `已完成活動資料檢查（共 ${promoTemplatesRef.current.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`;
+        if (addedCount > 0 || !options?.silent) {
+          showToast(msg, addedCount > 0 ? 'success' : 'info');
+        }
         return {
           ok: true,
           fromRemote: false,
-          count: promoTemplates.length,
-          message: `已完成活動資料檢查（共 ${promoTemplates.length} 筆，更新日期 ${promoTemplatesUpdatedAt.replace(/-/g, '/')}）。`,
+          count: promoTemplatesRef.current.length,
+          message: msg,
         };
       }
 
       setPromoTemplates(res.catalog.templates);
+      promoTemplatesRef.current = res.catalog.templates;
       setPromoTemplatesUpdatedAt(res.catalog.updatedAt);
       kvStorage.setItem(STORAGE_KEY_CACHED_TEMPLATES, JSON.stringify(res.catalog));
-      const msg = `已同步最新活動資料（共 ${res.catalog.templates.length} 筆，更新日期 ${res.catalog.updatedAt.replace(/-/g, '/')}）。`;
-      if (!options?.silent) {
+
+      const addedCount = importNewPromosForOwnedCards(res.catalog.templates);
+      const msg =
+        addedCount > 0
+          ? `已同步最新活動（${res.catalog.updatedAt.replace(/-/g, '/')}），自動為您的卡片帶入 ${addedCount} 筆新搶登錄提醒！`
+          : `已同步最新活動資料（共 ${res.catalog.templates.length} 筆，更新日期 ${res.catalog.updatedAt.replace(/-/g, '/')}）。`;
+      if (addedCount > 0 || !options?.silent) {
         triggerHaptic('success');
         showToast(msg, 'success');
       }
@@ -1001,7 +1112,7 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
         message: msg,
       };
     },
-    [remoteTemplatesUrl, promoTemplates.length, promoTemplatesUpdatedAt, showToast]
+    [remoteTemplatesUrl, promoTemplatesUpdatedAt, showToast, importNewPromosForOwnedCards]
   );
 
   const didInitialRemoteSyncRef = useRef(false);
