@@ -1,8 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
-import { Crown, Plus, Search } from 'lucide-react-native';
+import { ChevronRight, Crown, Minus, Plus, Search, Trash2 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 
 import { AppButton } from '@/components/app-button';
 import { AppCard } from '@/components/app-card';
@@ -18,6 +19,72 @@ import {
   FREE_TIER_LIMITS,
 } from '@/utils/subscription';
 
+type CardsSegmentKey = 'wallet' | 'quota';
+
+function QuotaRing({
+  used,
+  max,
+  isExhausted,
+  trackColor,
+  progressColor,
+  textColor,
+}: {
+  used: number;
+  max: number;
+  isExhausted: boolean;
+  trackColor: string;
+  progressColor: string;
+  textColor: string;
+}) {
+  const size = 60;
+  const strokeWidth = 6;
+  const r = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * r;
+  const ratio = max > 0 ? Math.min(1, Math.max(0, used / max)) : 0;
+  const dashOffset = circumference * (1 - ratio);
+
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={trackColor}
+          strokeWidth={strokeWidth}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={progressColor}
+          strokeWidth={strokeWidth}
+          strokeDasharray={`${circumference} ${circumference}`}
+          strokeDashoffset={dashOffset}
+          strokeLinecap="round"
+          fill="none"
+          rotation="-90"
+          origin={`${size / 2}, ${size / 2}`}
+        />
+      </Svg>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: '700',
+              fontVariant: ['tabular-nums'],
+              color: isExhausted ? progressColor : textColor,
+            }}>
+            {used}/{max}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export default function CardsWalletScreen() {
   const insets = useSafeAreaInsets();
   const { colors, radius, space, type, iconSize, strokeWidth } = useDesignSystem();
@@ -27,6 +94,8 @@ export default function CardsWalletScreen() {
     promos,
     isPro,
     isHydrated,
+    deleteCard,
+    adjustManualYearlyQuota,
     togglePromoEnabled,
     toggleCurrentPeriodRegistration,
     openRegistrationUrl,
@@ -34,6 +103,7 @@ export default function CardsWalletScreen() {
   } = usePromoStore();
 
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [activeSegment, setActiveSegment] = useState<CardsSegmentKey>('wallet');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const currentYear = now.getFullYear();
@@ -80,6 +150,31 @@ export default function CardsWalletScreen() {
     });
   };
 
+  const handleDeleteCard = (targetCardId: string, cardName: string, promoCount: number) => {
+    const message =
+      promoCount > 0
+        ? `確定要刪除「${cardName}」嗎？綁定在此卡下的 ${promoCount} 筆搶登錄活動也會一併移除。`
+        : `確定要從卡片夾刪除「${cardName}」嗎？`;
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) {
+        deleteCard(targetCardId);
+        setSelectedCardId((prev) => (prev === targetCardId ? null : prev));
+      }
+      return;
+    }
+    Alert.alert('刪除信用卡', message, [
+      { text: '取消', style: 'cancel' },
+      {
+        text: '確定刪除',
+        style: 'destructive',
+        onPress: () => {
+          deleteCard(targetCardId);
+          setSelectedCardId((prev) => (prev === targetCardId ? null : prev));
+        },
+      },
+    ]);
+  };
+
   const cardStats = useMemo(() => {
     const map = new Map<string, { promoCount: number; exhaustedCount: number }>();
     for (const c of cards) {
@@ -105,6 +200,16 @@ export default function CardsWalletScreen() {
     return promos.filter((p) => p.cardId === effectiveSelectedCardId);
   }, [promos, effectiveSelectedCardId]);
 
+  const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+
+  const limitedPromos = useMemo(
+    () =>
+      promos.filter(
+        (p) => p.quotaType !== 'unlimited' && (p.maxQuota ?? 0) > 0
+      ),
+    [promos]
+  );
+
   const atFreeCardCap = !canAddAnotherCard(cards, isPro);
 
   return (
@@ -121,32 +226,238 @@ export default function CardsWalletScreen() {
             gap: space.md,
           },
         ]}>
-        {/* Header */}
+
         <View style={styles.topHeader}>
           <View style={{ gap: 2 }}>
             <Text style={[type.title, { color: colors.text.primary }]}>
               我的信用卡夾
             </Text>
             <Text style={[type.caption, { color: colors.text.secondary }]}>
-              {isPro
-                ? 'Pro 專業版 · 無限張數管理'
-                : `免費額度 ${cards.length}/${FREE_TIER_LIMITS.maxCards} 張 · 點擊卡片展開專屬活動`}
+              {activeSegment === 'quota'
+                ? `${currentYear} 年度單卡上限與額度追蹤`
+                : isPro
+                  ? 'Pro 專業版 · 無限張數管理'
+                  : `免費額度 ${cards.length}/${FREE_TIER_LIMITS.maxCards} 張 · 點擊卡片展開專屬活動`}
             </Text>
           </View>
         </View>
 
-        {cards.length > 0 ? (
-          <AppButton
-            variant="secondary"
-            label="手動搜尋目前已登錄卡片的登錄活動"
-            onPress={() => router.push('/card-promo-sync')}
-            icon={
-              <Search
-                size={iconSize.sm}
-                color={colors.brand.onSoft}
-                strokeWidth={strokeWidth}
-              />
-            }
+        <View
+          style={[
+            styles.segmentTrack,
+            {
+              backgroundColor: colors.bg.surfaceSubtle,
+              borderColor: colors.border.subtle,
+              borderRadius: radius.full,
+            },
+          ]}>
+          {(
+            [
+              { key: 'wallet', label: `我的卡片 (${cards.length})` },
+              { key: 'quota', label: `年度額度 (${limitedPromos.length})` },
+            ] as const
+          ).map((seg) => {
+            const active = activeSegment === seg.key;
+            return (
+              <Pressable
+                key={seg.key}
+                onPress={() => setActiveSegment(seg.key)}
+                style={[
+                  styles.segmentBtn,
+                  {
+                    backgroundColor: active
+                      ? colors.bg.surfaceElevated
+                      : 'transparent',
+                    borderRadius: radius.full,
+                  },
+                ]}>
+                <Text
+                  style={[
+                    type.caption,
+                    {
+                      color: active ? colors.text.primary : colors.text.secondary,
+                      fontWeight: active ? '700' : '500',
+                    },
+                  ]}>
+                  {seg.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {activeSegment === 'quota' ? (
+          <View style={{ gap: space.sm }}>
+            {limitedPromos.length === 0 ? (
+              <AppCard style={{ gap: space.xs, alignItems: 'center', paddingVertical: space.lg }}>
+                <Text style={[type.headline, { color: colors.text.primary }]}>
+                  尚無設定年度或活動上限
+                </Text>
+                <Text
+                  style={[
+                    type.caption,
+                    { color: colors.text.secondary, textAlign: 'center' },
+                  ]}>
+                  在編輯活動時開啟「單卡每年／活動總次數上限」，額滿後系統會自動靜音該年度剩餘鬧鐘。
+                </Text>
+              </AppCard>
+            ) : (
+              limitedPromos.map((promo) => {
+                const quota = getQuotaStatus(promo, currentYear);
+                const card = cardMap.get(promo.cardId);
+                return (
+                  <AppCard
+                    key={promo.id}
+                    style={[
+                      styles.quotaRingCard,
+                      {
+                        borderColor: quota.isExhausted
+                          ? colors.status.warning
+                          : colors.border.subtle,
+                        gap: space.md,
+                      },
+                    ]}>
+                    <Pressable
+                      onPress={() =>
+                        router.push({
+                          pathname: '/promo-editor',
+                          params: { id: promo.id },
+                        })
+                      }
+                      style={({ pressed }) => [
+                        {
+                          flex: 1,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: space.md,
+                          opacity: pressed ? 0.78 : 1,
+                        },
+                      ]}>
+                      <QuotaRing
+                        used={quota.used}
+                        max={quota.max ?? 0}
+                        isExhausted={quota.isExhausted}
+                        trackColor={colors.bg.surfaceSubtle}
+                        progressColor={
+                          quota.isExhausted
+                            ? colors.status.warning
+                            : colors.brand.primary
+                        }
+                        textColor={colors.text.primary}
+                      />
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <Text
+                            style={[
+                              type.headline,
+                              { color: colors.text.primary, fontSize: 15, flex: 1 },
+                            ]}
+                            numberOfLines={1}>
+                            {promo.title}
+                          </Text>
+                          <ChevronRight
+                            size={14}
+                            color={colors.text.tertiary}
+                            strokeWidth={strokeWidth}
+                          />
+                        </View>
+                        <Text
+                          style={[type.caption, { color: colors.text.secondary }]}
+                          numberOfLines={1}>
+                          {card ? `${card.bankName} · ${card.cardName}` : '未指定卡片'}
+                        </Text>
+                        {quota.isExhausted ? (
+                          <View
+                            style={[
+                              styles.exhaustedPill,
+                              {
+                                backgroundColor: colors.status.warningSoft,
+                                borderRadius: radius.full,
+                                alignSelf: 'flex-start',
+                              },
+                            ]}>
+                            <Text
+                              style={[
+                                type.micro,
+                                { color: colors.status.warning, fontWeight: '700' },
+                              ]}>
+                              {promo.quotaType === 'yearly'
+                                ? '本年度額度已滿（自動靜音）'
+                                : '活動總額度已滿'}
+                            </Text>
+                          </View>
+                        ) : (
+                          <Text
+                            style={[
+                              type.micro,
+                              styles.tabular,
+                              { color: colors.status.success, fontWeight: '600' },
+                            ]}>
+                            剩餘 {quota.remaining} 次 ·{' '}
+                            {promo.quotaType === 'yearly'
+                              ? `${currentYear} 年度`
+                              : '活動總額'}
+                          </Text>
+                        )}
+                      </View>
+                    </Pressable>
+
+                    <View style={{ alignItems: 'center', gap: 6 }}>
+                      <Pressable
+                        onPress={() => adjustManualYearlyQuota(promo.id, currentYear, 1)}
+                        hitSlop={6}
+                        style={({ pressed }) => [
+                          styles.stepperBtn,
+                          {
+                            backgroundColor: colors.brand.soft,
+                            borderRadius: radius.full,
+                            opacity: pressed ? 0.75 : 1,
+                          },
+                        ]}>
+                        <Plus
+                          size={15}
+                          color={colors.brand.onSoft}
+                          strokeWidth={2.2}
+                        />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => adjustManualYearlyQuota(promo.id, currentYear, -1)}
+                        hitSlop={6}
+                        disabled={quota.used <= 0}
+                        style={({ pressed }) => [
+                          styles.stepperBtn,
+                          {
+                            backgroundColor: colors.bg.surfaceSubtle,
+                            borderRadius: radius.full,
+                            opacity: quota.used <= 0 ? 0.35 : pressed ? 0.75 : 1,
+                          },
+                        ]}>
+                        <Minus
+                          size={15}
+                          color={colors.text.secondary}
+                          strokeWidth={2.2}
+                        />
+                      </Pressable>
+                    </View>
+                  </AppCard>
+                );
+              })
+            )}
+          </View>
+        ) : (
+          <>
+            {cards.length > 0 ? (
+              <AppButton
+                variant="secondary"
+                label="手動搜尋目前已登錄卡片的登錄活動"
+                onPress={() => router.push('/card-promo-sync')}
+                icon={
+                  <Search
+                    size={iconSize.sm}
+                    color={colors.brand.onSoft}
+                    strokeWidth={strokeWidth}
+                  />
+                }
           />
         ) : null}
 
@@ -182,32 +493,63 @@ export default function CardsWalletScreen() {
                   {isSelected && (
                     <View style={{ gap: space.sm, paddingTop: space.xs }}>
                       <View style={styles.selectedPanelHeader}>
-                        <Text style={[type.headline, { color: colors.text.primary }]}>
+                        <Text
+                          style={[type.headline, { color: colors.text.primary, flex: 1 }]}
+                          numberOfLines={1}>
                           「{card.cardName}」的活動 ({visiblePromos.length})
                         </Text>
-                        <Pressable
-                          onPress={() => handlePressAddPromoForCard(card.id)}
-                          style={[
-                            styles.inlineAddBtn,
-                            {
-                              backgroundColor: colors.brand.soft,
-                              borderRadius: radius.full,
-                              gap: space.xs,
-                            },
-                          ]}>
-                          <Plus
-                            size={14}
-                            color={colors.brand.onSoft}
-                            strokeWidth={strokeWidth}
-                          />
-                          <Text
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                          <Pressable
+                            onPress={() => handlePressAddPromoForCard(card.id)}
                             style={[
-                              type.caption,
-                              { color: colors.brand.onSoft, fontWeight: '600' },
+                              styles.inlineAddBtn,
+                              {
+                                backgroundColor: colors.brand.soft,
+                                borderRadius: radius.full,
+                                gap: space.xs,
+                              },
                             ]}>
-                            新增優惠
-                          </Text>
-                        </Pressable>
+                            <Plus
+                              size={14}
+                              color={colors.brand.onSoft}
+                              strokeWidth={strokeWidth}
+                            />
+                            <Text
+                              style={[
+                                type.caption,
+                                { color: colors.brand.onSoft, fontWeight: '600' },
+                              ]}>
+                              新增優惠
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() =>
+                              handleDeleteCard(card.id, card.cardName, stat.promoCount)
+                            }
+                            hitSlop={6}
+                            accessibilityLabel={`刪除 ${card.cardName}`}
+                            style={[
+                              styles.inlineAddBtn,
+                              {
+                                backgroundColor: colors.status.errorSoft,
+                                borderRadius: radius.full,
+                                gap: 4,
+                              },
+                            ]}>
+                            <Trash2
+                              size={14}
+                              color={colors.status.error}
+                              strokeWidth={strokeWidth}
+                            />
+                            <Text
+                              style={[
+                                type.caption,
+                                { color: colors.status.error, fontWeight: '600' },
+                              ]}>
+                              刪卡
+                            </Text>
+                          </Pressable>
+                        </View>
                       </View>
 
                       {visiblePromos.length === 0 ? (
@@ -269,39 +611,42 @@ export default function CardsWalletScreen() {
             })}
           </View>
         )}
+          </>
+        )}
       </ScrollView>
 
-      {/* Floating Lavender Add Card FAB */}
-      <View
-        pointerEvents="box-none"
-        style={[
-          styles.fabWrap,
-          {
-            bottom: space.md,
-            right: space.md,
-          },
-        ]}>
-        <AppButton
-          variant="fab"
-          label={atFreeCardCap ? '解鎖更多卡' : '新增卡片'}
-          onPress={handlePressAddCard}
-          icon={
-            atFreeCardCap ? (
-              <Crown
-                size={iconSize.md}
-                color={colors.brand.onSoft}
-                strokeWidth={strokeWidth}
-              />
-            ) : (
-              <Plus
-                size={iconSize.md}
-                color={colors.brand.onSoft}
-                strokeWidth={strokeWidth}
-              />
-            )
-          }
-        />
-      </View>
+      {activeSegment === 'wallet' ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.fabWrap,
+            {
+              bottom: space.md,
+              right: space.md,
+            },
+          ]}>
+          <AppButton
+            variant="fab"
+            label={atFreeCardCap ? '解鎖更多卡' : '新增卡片'}
+            onPress={handlePressAddCard}
+            icon={
+              atFreeCardCap ? (
+                <Crown
+                  size={iconSize.md}
+                  color={colors.brand.onSoft}
+                  strokeWidth={strokeWidth}
+                />
+              ) : (
+                <Plus
+                  size={iconSize.md}
+                  color={colors.brand.onSoft}
+                  strokeWidth={strokeWidth}
+                />
+              )
+            }
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -337,5 +682,34 @@ const styles = StyleSheet.create({
   },
   fabWrap: {
     position: 'absolute',
+  },
+  segmentTrack: {
+    flexDirection: 'row',
+    padding: 4,
+    borderWidth: 1,
+    gap: 4,
+  },
+  segmentBtn: {
+    flex: 1,
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quotaRingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  exhaustedPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  stepperBtn: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
 });

@@ -19,12 +19,14 @@ import {
   filterTemplatesForUserCards,
 } from '../src/utils/promo-matcher.ts';
 import {
+  getFullScenarioCardPool,
   getRankedCardsBySegment,
   matchCardsByScenarios,
   parseRecommendedCardsCatalog,
   resolveCardApplyLinks,
 } from '../src/utils/recommended-cards.ts';
 import { parseRemoteTemplatesCatalog } from '../src/utils/remote-templates.ts';
+import { computeMatchedScenarioRate } from '../src/utils/scenario-merchants.ts';
 import type { PromoQuickTemplate } from '../src/utils/seed-data.ts';
 import {
   attemptRestoreSubscription,
@@ -680,6 +682,49 @@ assert.ok(domesticList.length >= 6, '國內消費排行應有足夠推薦卡');
 assert.ok(overseasList.length >= 6, '國外消費排行應有足夠推薦卡');
 assert.equal(domesticList[0].id, 'rec-taishin-richart', '國內消費排行第 1 名應為台新 Richart 卡');
 assert.equal(overseasList[0].id, 'rec-ubot-jihe', '國外消費排行第 1 名應為聯邦吉鶴卡');
-console.log('✅ 測試 18 通過：「找好卡」Schema 驗證、推薦碼未填自動降級、消費場景配卡與國內外分段排行邏輯正確！');
+
+// 全銀行場景配卡池驗證（不侷限在熱門辦卡排行，例如電玩＋訂閱應能搜出中信英雄聯盟卡／凱基魔 FUN 卡）
+const fullPool = getFullScenarioCardPool(recCatalog.cards);
+assert.ok(fullPool.length >= 28, '全銀行場景配卡池應遠大於熱門排行榜卡數');
+const gamingRes = matchCardsByScenarios(fullPool, ['電玩', '訂閱'], userOwnedCards);
+assert.ok(
+  gamingRes.suggestedMatches.some((m) => m.card.id === 'ext-ctbc-lol'),
+  '選「電玩＋訂閱」應能從全銀行卡庫推薦非排行榜的中信英雄聯盟卡'
+);
+assert.equal(
+  gamingRes.suggestedMatches[0].card.rewardHeadline,
+  '最高 10%',
+  '符合相同場景數時應依最高回饋率由高至低排序'
+);
+const dawayRec = recCatalog.cards.find((c) => c.id === 'rec-sinopac-daway');
+assert.equal(dawayRec?.rewardConditionNote, '含新戶', '永豐 DAWAY 卡應標註「含新戶」提醒');
+
+// 單一通路實際回饋率排序驗證：玉山 U Bear 在「電玩」為 10%，在「網購」實際為 3%，不得用 10% 誤排網購前段
+const onlineRes = matchCardsByScenarios(
+  fullPool,
+  ['網購'],
+  [],
+  computeMatchedScenarioRate
+);
+const ubearOnline = onlineRes.suggestedMatches.find((m) => m.card.id === 'rec-esun-ubear');
+const momoOnline = onlineRes.suggestedMatches.find((m) => m.card.id === 'ext-fubon-momo');
+assert.ok(ubearOnline && momoOnline, '網購清單應包含玉山 U Bear 與富邦 momo 卡');
+assert.equal(ubearOnline.effectiveRateValue, 3, '玉山 U Bear 網購實際回饋率應為 3%');
+assert.equal(ubearOnline.effectiveRateLabel, '3%', '玉山 U Bear 網購顯示回饋應為 3%');
+assert.ok(
+  onlineRes.suggestedMatches.indexOf(momoOnline) <
+    onlineRes.suggestedMatches.indexOf(ubearOnline),
+  '依單一通路實際回饋率排序時，富邦 momo（7%）應排在玉山 U Bear 網購（3%）之前'
+);
+const gamingRateRes = matchCardsByScenarios(
+  fullPool,
+  ['電玩'],
+  [],
+  computeMatchedScenarioRate
+);
+const ubearGaming = gamingRateRes.suggestedMatches.find((m) => m.card.id === 'rec-esun-ubear');
+assert.equal(ubearGaming?.effectiveRateValue, 10, '玉山 U Bear 電玩實際回饋率應為 10%');
+
+console.log('✅ 測試 18 通過：「找好卡」Schema 驗證、推薦碼未填自動降級、全銀行單一通路實際回饋率排序與國內外分段排行邏輯正確！');
 
 console.log('🎉 所有排程、備份、退訂、跨區保護、14天試用、恢復購買、單卡配對、雲端同步與找好卡測試（18/18）100% 通過！');

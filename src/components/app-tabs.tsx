@@ -6,7 +6,7 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { Bell, CreditCard, Search, Settings, Zap } from 'lucide-react-native';
+import { BadgePercent, CreditCard, Search, Settings, Zap } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -48,11 +48,11 @@ export default function AppTabs() {
           <TabTrigger name="cards" href="/cards" asChild>
             <TabItemButton label="信用卡" iconName="cards" />
           </TabTrigger>
+          <TabTrigger name="rewards" href="/rewards" asChild>
+            <TabItemButton label="找回饋" iconName="rewards" />
+          </TabTrigger>
           <TabTrigger name="discover" href="/discover" asChild>
             <TabItemButton label="找好卡" iconName="discover" />
-          </TabTrigger>
-          <TabTrigger name="notifications" href="/notifications" asChild>
-            <TabItemButton label="排程額度" iconName="alerts" />
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
             <TabItemButton label="設定" iconName="settings" />
@@ -95,7 +95,7 @@ function TabItemButton({
   ...props
 }: TabTriggerSlotProps & {
   label: string;
-  iconName: 'rush' | 'cards' | 'discover' | 'alerts' | 'settings';
+  iconName: 'rush' | 'cards' | 'rewards' | 'discover' | 'settings';
   badge?: string;
 }) {
   const { colors, radius, space, type, iconSize, strokeWidth } = useDesignSystem();
@@ -105,10 +105,10 @@ function TabItemButton({
       ? Zap
       : iconName === 'cards'
         ? CreditCard
-        : iconName === 'discover'
-          ? Search
-          : iconName === 'alerts'
-            ? Bell
+        : iconName === 'rewards'
+          ? BadgePercent
+          : iconName === 'discover'
+            ? Search
             : Settings;
 
   const iconColor = isFocused ? colors.brand.onSoft : colors.text.secondary;

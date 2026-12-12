@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Copy,
   ExternalLink,
@@ -25,7 +26,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -38,12 +38,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/app-button';
 import { AppCard } from '@/components/app-card';
 import { CreditCardVisual } from '@/components/credit-card-visual';
+import { DismissibleBottomSheet } from '@/components/dismissible-bottom-sheet';
 import { useDesignSystem } from '@/constants/design-system';
 import recommendedCardsJson from '@/data/recommended-cards.json';
 import { usePromoStore } from '@/store/promo-store';
 import { kvStorage } from '@/utils/kv-storage';
 import {
   fetchRemoteRecommendedCardsAsync,
+  getFullScenarioCardPool,
   getRankedCardsBySegment,
   isRecommendedCardOwned,
   matchCardsByScenarios,
@@ -54,6 +56,10 @@ import {
   resolveCardApplyLinks,
   SPENDING_SCENARIOS,
 } from '@/utils/recommended-cards';
+import {
+  computeMatchedScenarioRate,
+  getMatchedMerchantsSummary,
+} from '@/utils/scenario-merchants';
 import { CARD_THEMES } from '@/utils/seed-data';
 import { canAddAnotherCard, FREE_TIER_LIMITS } from '@/utils/subscription';
 
@@ -79,7 +85,7 @@ function loadCachedCatalog(): RecommendedCardsCatalog {
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { colors, radius, space, type, iconSize, strokeWidth, overlayColor } =
+  const { colors, radius, space, type, iconSize, strokeWidth } =
     useDesignSystem();
   const { cards, isPro, addCard, showToast } = usePromoStore();
 
@@ -87,10 +93,30 @@ export default function DiscoverScreen() {
   const [rankingSegment, setRankingSegment] = useState<RankingSegment>('domestic');
   const [selectedCard, setSelectedCard] = useState<RecommendedCardItem | null>(null);
   const [matcherOpen, setMatcherOpen] = useState(false);
+  const [returnToMatcher, setReturnToMatcher] = useState(false);
   const [selectedScenarios, setSelectedScenarios] = useState<string[]>([
     '一般消費',
     'LINE Pay',
   ]);
+
+  const openCardFromMain = (card: RecommendedCardItem) => {
+    setReturnToMatcher(false);
+    setSelectedCard(card);
+  };
+
+  const openCardFromMatcher = (card: RecommendedCardItem) => {
+    setReturnToMatcher(true);
+    setMatcherOpen(false);
+    setSelectedCard(card);
+  };
+
+  const closeCardDetail = () => {
+    setSelectedCard(null);
+    if (returnToMatcher) {
+      setReturnToMatcher(false);
+      setMatcherOpen(true);
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -98,7 +124,6 @@ export default function DiscoverScreen() {
     }, [])
   );
 
-  // Silent background sync from GitHub Pages so updated referral links/cards arrive without App Store resubmission
   useEffect(() => {
     let active = true;
     fetchRemoteRecommendedCardsAsync().then((remote) => {
@@ -121,9 +146,20 @@ export default function DiscoverScreen() {
     );
   };
 
+  const fullScenarioPool = useMemo(
+    () => getFullScenarioCardPool(catalog.cards),
+    [catalog.cards]
+  );
+
   const scenarioMatchResult = useMemo(
-    () => matchCardsByScenarios(catalog.cards, selectedScenarios, cards),
-    [catalog.cards, selectedScenarios, cards]
+    () =>
+      matchCardsByScenarios(
+        fullScenarioPool,
+        selectedScenarios,
+        cards,
+        computeMatchedScenarioRate
+      ),
+    [fullScenarioPool, selectedScenarios, cards]
   );
 
   const rankedCards = useMemo(
@@ -166,7 +202,7 @@ export default function DiscoverScreen() {
       theme: rec.theme,
       note: rec.highlights[0],
     });
-    setSelectedCard(null);
+    closeCardDetail();
   };
 
   const selectedApplyLinks = selectedCard
@@ -189,7 +225,7 @@ export default function DiscoverScreen() {
             gap: space.md,
           },
         ]}>
-        {/* Header */}
+
         <View style={styles.headerRow}>
           <View style={{ gap: 2 }}>
             <Text style={[type.display, { color: colors.text.primary }]}>
@@ -201,7 +237,6 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* Top Lightweight Tool: 消費場景快速配卡 */}
         <Pressable
           onPress={() => setMatcherOpen(true)}
           style={({ pressed }) => [
@@ -234,7 +269,7 @@ export default function DiscoverScreen() {
               消費場景快速配卡
             </Text>
             <Text style={[type.caption, { color: colors.text.secondary }]}>
-              選 1–3 個最常刷的通路，立即看最適合搭配的卡
+              點選常刷通路，找出最高回饋的卡
             </Text>
           </View>
           <ChevronRight
@@ -244,7 +279,6 @@ export default function DiscoverScreen() {
           />
         </Pressable>
 
-        {/* Ranking Section: 熱門辦卡排行（國內消費｜國外消費） */}
         <View style={{ gap: space.sm }}>
           <View style={{ gap: 2 }}>
             <Text style={[type.title, { color: colors.text.primary }]}>
@@ -255,7 +289,6 @@ export default function DiscoverScreen() {
             </Text>
           </View>
 
-          {/* Segmented Control: 國內消費｜國外消費 */}
           <View
             style={[
               styles.segmentTrack,
@@ -304,81 +337,121 @@ export default function DiscoverScreen() {
             })}
           </View>
 
-          <AppCard style={{ padding: 0, overflow: 'hidden' }}>
+          <View style={styles.tileGrid}>
             {rankedCards.map((item, idx) => {
               const palette = CARD_THEMES[item.theme] ?? CARD_THEMES.ocean;
               const owned = isRecommendedCardOwned(item, cards);
-              const isLast = idx === rankedCards.length - 1;
               const displayRank = idx + 1;
               return (
                 <Pressable
                   key={item.id}
-                  onPress={() => setSelectedCard(item)}
+                  onPress={() => openCardFromMain(item)}
                   style={({ pressed }) => [
-                    styles.rankRow,
+                    styles.cardTile,
                     {
-                      paddingHorizontal: space.md,
-                      paddingVertical: 14,
-                      borderBottomWidth: isLast ? 0 : StyleSheet.hairlineWidth,
-                      borderBottomColor: colors.border.subtle,
-                      backgroundColor: pressed
-                        ? colors.bg.surfaceSubtle
-                        : 'transparent',
-                      gap: space.sm,
+                      backgroundColor: colors.bg.surfaceElevated,
+                      borderColor: colors.border.subtle,
+                      borderRadius: radius.lg,
+                      opacity: pressed ? 0.92 : 1,
                     },
                   ]}>
-                  {/* Rank number */}
-                  <Text
-                    style={[
-                      type.headline,
-                      styles.rankNum,
-                      {
-                        color:
-                          displayRank <= 3
-                            ? colors.brand.primary
-                            : colors.text.tertiary,
-                      },
-                    ]}>
-                    {displayRank}
-                  </Text>
 
-                  {/* Mini airy card thumbnail */}
                   <View
                     style={[
-                      styles.miniCard,
+                      styles.tileHeader,
                       {
                         backgroundColor: palette.primaryBg,
-                        borderColor: palette.border,
-                        borderRadius: radius.sm,
+                        borderBottomColor: palette.border,
                       },
                     ]}>
                     <View
                       style={[
-                        styles.miniOrb,
+                        styles.tileHeaderOrb,
                         { backgroundColor: palette.secondaryBg },
                       ]}
                     />
+                    <View style={styles.tileHeaderTop}>
+                      <View
+                        style={[
+                          styles.tileRankPill,
+                          {
+                            backgroundColor: palette.badgeBg,
+                            borderRadius: radius.full,
+                          },
+                        ]}>
+                        <Text
+                          style={[
+                            styles.tileRankText,
+                            { color: palette.textColor },
+                          ]}>
+                          #{displayRank}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[
+                          styles.tileNetworkText,
+                          { color: palette.textColor },
+                        ]}>
+                        {item.network}
+                      </Text>
+                    </View>
                     <Text
                       style={[
-                        styles.miniNetwork,
-                        { color: palette.textColor },
+                        type.micro,
+                        { color: palette.subTextColor, fontWeight: '600' },
                       ]}
                       numberOfLines={1}>
-                      {item.network}
+                      {item.bankName}
                     </Text>
                   </View>
 
-                  {/* Card title, badge, bank */}
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <View style={styles.titleLine}>
-                      <Text
-                        style={[
-                          type.headline,
-                          { color: colors.text.primary, flexShrink: 1 },
-                        ]}
-                        numberOfLines={1}>
-                        {item.cardName}
-                      </Text>
+                  <View style={styles.tileBody}>
+                    <Text
+                      style={[
+                        type.headline,
+                        {
+                          color: colors.text.primary,
+                          fontSize: 15,
+                          lineHeight: 20,
+                        },
+                      ]}
+                      numberOfLines={2}>
+                      {item.cardName}
+                    </Text>
+
+                    <View style={styles.tileMetaRow}>
+                      <View style={styles.rewardInlineWrap}>
+                        <Text
+                          style={[
+                            type.headline,
+                            styles.tabular,
+                            {
+                              color: colors.brand.primary,
+                              fontSize: 15,
+                              fontWeight: '700',
+                            },
+                          ]}>
+                          {item.rewardHeadline}
+                        </Text>
+                        {item.rewardConditionNote ? (
+                          <View
+                            style={[
+                              styles.conditionPill,
+                              {
+                                backgroundColor: colors.status.warningSoft,
+                                borderRadius: radius.full,
+                              },
+                            ]}>
+                            <Text
+                              style={[
+                                styles.conditionPillText,
+                                { color: colors.status.warning },
+                              ]}>
+                              {item.rewardConditionNote}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
                       <View
                         style={[
                           styles.badgePill,
@@ -391,20 +464,19 @@ export default function DiscoverScreen() {
                           style={[
                             type.micro,
                             { color: colors.brand.onSoft, fontWeight: '600' },
-                          ]}>
+                          ]}
+                          numberOfLines={1}>
                           {item.badge}
                         </Text>
                       </View>
                     </View>
-                    <Text
-                      style={[type.caption, { color: colors.text.secondary }]}
-                      numberOfLines={1}>
-                      {item.bankName}
-                    </Text>
                   </View>
 
-                  {/* Right meta: owned badge or reward headline */}
-                  <View style={styles.rightMeta}>
+                  <View
+                    style={[
+                      styles.tileFooter,
+                      { borderTopColor: colors.border.subtle },
+                    ]}>
                     {owned ? (
                       <View
                         style={[
@@ -425,15 +497,14 @@ export default function DiscoverScreen() {
                     ) : (
                       <Text
                         style={[
-                          type.caption,
-                          styles.tabular,
-                          { color: colors.brand.primary, fontWeight: '600' },
+                          type.micro,
+                          { color: colors.text.secondary, fontWeight: '500' },
                         ]}>
-                        {item.rewardHeadline}
+                        看小編心得
                       </Text>
                     )}
                     <ChevronRight
-                      size={iconSize.sm}
+                      size={14}
                       color={colors.text.tertiary}
                       strokeWidth={strokeWidth}
                     />
@@ -441,10 +512,9 @@ export default function DiscoverScreen() {
                 </Pressable>
               );
             })}
-          </AppCard>
+          </View>
         </View>
 
-        {/* Transparent Referral Disclosure Banner */}
         <AppCard
           style={{
             backgroundColor: colors.bg.surfaceSubtle,
@@ -474,56 +544,26 @@ export default function DiscoverScreen() {
         </AppCard>
       </ScrollView>
 
-      {/* Lightweight Scenario Matcher Bottom Sheet */}
-      <Modal
+      <DismissibleBottomSheet
         visible={matcherOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setMatcherOpen(false)}>
-        <View style={[styles.sheetOverlay, { backgroundColor: overlayColor }]}>
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setMatcherOpen(false)}
-          />
-          <View
-            style={[
-              styles.sheetContainer,
-              {
-                backgroundColor: colors.bg.surfaceElevated,
-                borderTopLeftRadius: radius.xl,
-                borderTopRightRadius: radius.xl,
-                paddingHorizontal: space.md,
-                paddingTop: space.sm,
-                paddingBottom: Math.max(insets.bottom, space.md),
-                gap: space.sm,
-              },
-            ]}>
-            <View
-              style={[
-                styles.sheetHandle,
-                { backgroundColor: colors.border.subtle },
-              ]}
-            />
-            <View style={styles.sheetHeader}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[type.title, { color: colors.text.primary }]}>
-                  消費場景快速配卡
-                </Text>
-                <Text style={[type.caption, { color: colors.text.secondary }]}>
-                  點選常刷通路，自動比對你已持有的卡片並推薦補強卡
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setMatcherOpen(false)}
-                hitSlop={10}
-                style={styles.closeBtn}>
-                <X
-                  size={iconSize.md}
-                  color={colors.text.secondary}
-                  strokeWidth={strokeWidth}
-                />
-              </Pressable>
-            </View>
+        onClose={() => setMatcherOpen(false)}
+        header={
+          <View style={styles.sheetHeader}>
+            <Text style={[type.title, { color: colors.text.primary, flex: 1 }]}>
+              消費場景快速配卡
+            </Text>
+            <Pressable
+              onPress={() => setMatcherOpen(false)}
+              hitSlop={10}
+              style={styles.closeBtn}>
+              <X
+                size={iconSize.md}
+                color={colors.text.secondary}
+                strokeWidth={strokeWidth}
+              />
+            </Pressable>
+          </View>
+        }>
 
             <ScrollView
               style={styles.sheetScroll}
@@ -554,10 +594,7 @@ export default function DiscoverScreen() {
                       {scenarioMatchResult.ownedMatches.map((m) => (
                         <Pressable
                           key={m.card.id}
-                          onPress={() => {
-                            setMatcherOpen(false);
-                            setSelectedCard(m.card);
-                          }}
+                          onPress={() => openCardFromMatcher(m.card)}
                           style={[
                             styles.matchRow,
                             {
@@ -577,10 +614,39 @@ export default function DiscoverScreen() {
                             <Text
                               style={[
                                 type.micro,
-                                { color: colors.status.success },
-                              ]}>
-                              符合：{m.matchedScenarios.join('、')}
+                                { color: colors.status.success, lineHeight: 17 },
+                              ]}
+                              numberOfLines={2}>
+                              {getMatchedMerchantsSummary(m.card, m.matchedScenarios)}
                             </Text>
+                          </View>
+                          <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                            <Text
+                              style={[
+                                type.caption,
+                                styles.tabular,
+                                { color: colors.status.success, fontWeight: '700' },
+                              ]}>
+                              {m.effectiveRateLabel}
+                            </Text>
+                            {m.effectiveConditionNote ? (
+                              <View
+                                style={[
+                                  styles.conditionPill,
+                                  {
+                                    backgroundColor: colors.status.warningSoft,
+                                    borderRadius: radius.full,
+                                  },
+                                ]}>
+                                <Text
+                                  style={[
+                                    styles.conditionPillText,
+                                    { color: colors.status.warning },
+                                  ]}>
+                                  {m.effectiveConditionNote}
+                                </Text>
+                              </View>
+                            ) : null}
                           </View>
                           <ChevronRight
                             size={iconSize.sm}
@@ -598,7 +664,8 @@ export default function DiscoverScreen() {
                         type.caption,
                         { color: colors.brand.primary, fontWeight: '600' },
                       ]}>
-                      建議補強的新卡（{scenarioMatchResult.suggestedMatches.length}）
+                      全銀行前 10 高回饋建議卡（共{' '}
+                      {scenarioMatchResult.suggestedMatches.length} 張符合）
                     </Text>
                     {scenarioMatchResult.suggestedMatches.length === 0 ? (
                       <Text
@@ -606,16 +673,13 @@ export default function DiscoverScreen() {
                           type.caption,
                           { color: colors.text.secondary, paddingVertical: space.sm },
                         ]}>
-                        你已持有這些場景的所有熱門推薦卡！
+                        你已持有這些場景的所有高回饋推薦卡！
                       </Text>
                     ) : (
-                      scenarioMatchResult.suggestedMatches.slice(0, 5).map((m) => (
+                      scenarioMatchResult.suggestedMatches.slice(0, 10).map((m) => (
                         <Pressable
                           key={m.card.id}
-                          onPress={() => {
-                            setMatcherOpen(false);
-                            setSelectedCard(m.card);
-                          }}
+                          onPress={() => openCardFromMatcher(m.card)}
                           style={[
                             styles.matchRow,
                             {
@@ -637,19 +701,41 @@ export default function DiscoverScreen() {
                             <Text
                               style={[
                                 type.micro,
-                                { color: colors.text.secondary },
-                              ]}>
-                              {m.card.bankName} · 符合：{m.matchedScenarios.join('、')}
+                                { color: colors.text.secondary, lineHeight: 17 },
+                              ]}
+                              numberOfLines={2}>
+                              {m.card.bankName} ·{' '}
+                              {getMatchedMerchantsSummary(m.card, m.matchedScenarios)}
                             </Text>
                           </View>
-                          <Text
-                            style={[
-                              type.caption,
-                              styles.tabular,
-                              { color: colors.brand.primary, fontWeight: '600' },
-                            ]}>
-                            {m.card.rewardHeadline}
-                          </Text>
+                          <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                            <Text
+                              style={[
+                                type.caption,
+                                styles.tabular,
+                                { color: colors.brand.primary, fontWeight: '700' },
+                              ]}>
+                              {m.effectiveRateLabel}
+                            </Text>
+                            {m.effectiveConditionNote ? (
+                              <View
+                                style={[
+                                  styles.conditionPill,
+                                  {
+                                    backgroundColor: colors.status.warningSoft,
+                                    borderRadius: radius.full,
+                                  },
+                                ]}>
+                                <Text
+                                  style={[
+                                    styles.conditionPillText,
+                                    { color: colors.status.warning },
+                                  ]}>
+                                  {m.effectiveConditionNote}
+                                </Text>
+                              </View>
+                            ) : null}
+                          </View>
                           <ChevronRight
                             size={iconSize.sm}
                             color={colors.text.tertiary}
@@ -663,7 +749,6 @@ export default function DiscoverScreen() {
               )}
             </ScrollView>
 
-            {/* Scenario Chips pinned at bottom so tapping never shifts button position */}
             <View
               style={[
                 styles.bottomChipsDock,
@@ -673,13 +758,35 @@ export default function DiscoverScreen() {
                   gap: space.xs,
                 },
               ]}>
-              <Text
-                style={[
-                  type.micro,
-                  { color: colors.text.secondary, fontWeight: '600' },
-                ]}>
-                點選常刷通路（可複選）
-              </Text>
+              <View style={styles.dockHeaderRow}>
+                <Text
+                  style={[
+                    type.micro,
+                    { color: colors.text.secondary, fontWeight: '600' },
+                  ]}>
+                  點選常刷通路（可複選）
+                </Text>
+                {selectedScenarios.length > 0 ? (
+                  <Pressable
+                    onPress={() => setSelectedScenarios([])}
+                    hitSlop={8}
+                    style={[
+                      styles.resetScenariosBtn,
+                      {
+                        backgroundColor: colors.bg.surfaceSubtle,
+                        borderRadius: radius.full,
+                      },
+                    ]}>
+                    <Text
+                      style={[
+                        type.micro,
+                        { color: colors.brand.primary, fontWeight: '600' },
+                      ]}>
+                      重置（{selectedScenarios.length}）
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
               <View style={[styles.chipWrap, { gap: space.xs }]}>
                 {SPENDING_SCENARIOS.map((sc) => {
                   const active = selectedScenarios.includes(sc);
@@ -723,49 +830,48 @@ export default function DiscoverScreen() {
                 })}
               </View>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </DismissibleBottomSheet>
 
-      {/* Card Detail & Referral Disclosure Bottom Sheet */}
-      <Modal
+      <DismissibleBottomSheet
         visible={Boolean(selectedCard)}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedCard(null)}>
-        <View style={[styles.sheetOverlay, { backgroundColor: overlayColor }]}>
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setSelectedCard(null)}
-          />
-          {selectedCard && selectedApplyLinks ? (
-            <View
-              style={[
-                styles.detailSheetContainer,
-                {
-                  backgroundColor: colors.bg.surfaceElevated,
-                  borderTopLeftRadius: radius.xl,
-                  borderTopRightRadius: radius.xl,
-                  paddingHorizontal: space.md,
-                  paddingTop: space.sm,
-                  paddingBottom: Math.max(insets.bottom, space.md),
-                  gap: space.sm,
-                },
-              ]}>
-              <View
-                style={[
-                  styles.sheetHandle,
-                  { backgroundColor: colors.border.subtle },
-                ]}
-              />
-              <View style={styles.sheetHeader}>
-                <Text
-                  style={[type.title, { color: colors.text.primary, flex: 1 }]}
-                  numberOfLines={1}>
-                  {selectedCard.cardName}
-                </Text>
+        onClose={closeCardDetail}
+        sheetStyle={styles.detailSheetContainer}
+        header={
+          selectedCard ? (
+            <View style={styles.sheetHeader}>
+              {returnToMatcher ? (
                 <Pressable
-                  onPress={() => setSelectedCard(null)}
+                  onPress={closeCardDetail}
+                  hitSlop={10}
+                  style={[
+                    styles.backToMatcherBtn,
+                    {
+                      backgroundColor: colors.brand.soft,
+                      borderRadius: radius.full,
+                    },
+                  ]}>
+                  <ChevronLeft
+                    size={16}
+                    color={colors.brand.onSoft}
+                    strokeWidth={2.2}
+                  />
+                  <Text
+                    style={[
+                      type.micro,
+                      { color: colors.brand.onSoft, fontWeight: '700' },
+                    ]}>
+                    返回配卡
+                  </Text>
+                </Pressable>
+              ) : null}
+              <Text
+                style={[type.title, { color: colors.text.primary, flex: 1 }]}
+                numberOfLines={1}>
+                {selectedCard.cardName}
+              </Text>
+              {!returnToMatcher ? (
+                <Pressable
+                  onPress={closeCardDetail}
                   hitSlop={10}
                   style={styles.closeBtn}>
                   <X
@@ -774,7 +880,11 @@ export default function DiscoverScreen() {
                     strokeWidth={strokeWidth}
                   />
                 </Pressable>
-              </View>
+              ) : null}
+            </View>
+          ) : null
+        }>
+        {selectedCard && selectedApplyLinks ? (
 
               <ScrollView
                 style={styles.detailSheetScroll}
@@ -790,7 +900,6 @@ export default function DiscoverScreen() {
                   }}
                 />
 
-                {/* Highlights */}
                 <View style={{ gap: space.xs }}>
                   <Text
                     style={[
@@ -818,7 +927,6 @@ export default function DiscoverScreen() {
                   ))}
                 </View>
 
-                {/* Scenarios */}
                 <View style={[styles.chipWrap, { gap: space.xs }]}>
                   {selectedCard.scenarios.map((sc) => (
                     <View
@@ -840,13 +948,12 @@ export default function DiscoverScreen() {
                   ))}
                 </View>
 
-                {/* 小編心得：入坑 / 避坑指南 */}
                 {selectedCard.editorReview ? (
                   <View
                     style={[
                       styles.editorReviewCard,
                       {
-                        backgroundColor: colors.bg.surfaceSubtle,
+                        backgroundColor: colors.bg.surfaceElevated,
                         borderColor: colors.border.subtle,
                         borderRadius: radius.lg,
                         padding: space.md,
@@ -886,7 +993,18 @@ export default function DiscoverScreen() {
                     ) : null}
 
                     {selectedCard.editorReview.prosTips.length > 0 ? (
-                      <View style={{ gap: 6 }}>
+                      <View
+                        style={[
+                          styles.pitfallBox,
+                          {
+                            backgroundColor: colors.status.successSoft,
+                            borderColor: colors.status.success,
+                            borderWidth: StyleSheet.hairlineWidth,
+                            borderRadius: radius.md,
+                            padding: space.sm,
+                            gap: 6,
+                          },
+                        ]}>
                         <View style={styles.disclosureHeader}>
                           <ThumbsUp
                             size={14}
@@ -939,6 +1057,8 @@ export default function DiscoverScreen() {
                           styles.pitfallBox,
                           {
                             backgroundColor: colors.status.warningSoft,
+                            borderColor: colors.status.warning,
+                            borderWidth: StyleSheet.hairlineWidth,
                             borderRadius: radius.md,
                             padding: space.sm,
                             gap: 6,
@@ -992,7 +1112,6 @@ export default function DiscoverScreen() {
                   </View>
                 ) : null}
 
-                {/* Referral Transparent Disclosure Box (shown whenever referralUrl or referralCode is configured) */}
                 {selectedApplyLinks.hasReferral ? (
                   <View
                     style={[
@@ -1075,7 +1194,6 @@ export default function DiscoverScreen() {
                   </View>
                 ) : null}
 
-                {/* Action Buttons */}
                 <View style={{ gap: space.sm }}>
                   <AppButton
                     variant="primary"
@@ -1140,10 +1258,8 @@ export default function DiscoverScreen() {
                   />
                 </View>
               </ScrollView>
-            </View>
-          ) : null}
-        </View>
-      </Modal>
+        ) : null}
+      </DismissibleBottomSheet>
     </View>
   );
 }
@@ -1152,9 +1268,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  content: {
-    flexGrow: 1,
-  },
+  content: {},
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1183,43 +1297,91 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 9,
   },
-  rankRow: {
+  tileGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
   },
-  rankNum: {
-    width: 24,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
-  miniCard: {
-    width: 52,
-    height: 34,
+  cardTile: {
+    width: '48.3%',
     borderWidth: 1,
     overflow: 'hidden',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 5,
-    paddingBottom: 3,
+    justifyContent: 'space-between',
+  },
+  tileHeader: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 62,
+    justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
     position: 'relative',
   },
-  miniOrb: {
+  tileHeaderOrb: {
     position: 'absolute',
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    right: -8,
-    top: -10,
-    opacity: 0.55,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    right: -14,
+    top: -20,
+    opacity: 0.45,
   },
-  miniNetwork: {
-    fontSize: 8,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-  titleLine: {
+  tileHeaderTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+  },
+  tileRankPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  tileRankText: {
+    fontSize: 11,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  tileNetworkText: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    opacity: 0.85,
+  },
+  tileBody: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  tileMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+    flexWrap: 'wrap',
+  },
+  rewardInlineWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexWrap: 'wrap',
+  },
+  conditionPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  conditionPillText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  tileFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   badgePill: {
     paddingHorizontal: 8,
@@ -1228,11 +1390,6 @@ const styles = StyleSheet.create({
   ownedPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-  },
-  rightMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
   },
   tabular: {
     fontVariant: ['tabular-nums'],
@@ -1271,6 +1428,13 @@ const styles = StyleSheet.create({
   closeBtn: {
     padding: 4,
   },
+  backToMatcherBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1285,12 +1449,23 @@ const styles = StyleSheet.create({
   },
   sheetScroll: {
     maxHeight: 360,
+    flexGrow: 0,
   },
   detailSheetScroll: {
     flex: 1,
   },
   bottomChipsDock: {
     borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  dockHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  resetScenariosBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
   matchRow: {
     flexDirection: 'row',

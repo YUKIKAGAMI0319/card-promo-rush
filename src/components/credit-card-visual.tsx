@@ -43,7 +43,7 @@ export function CreditCardVisual({
           boxShadow: compact ? undefined : heroShadow,
         },
       ]}>
-      {/* Soft luminous satin orbs */}
+
       <View
         style={[
           styles.accentOrb,
@@ -57,7 +57,6 @@ export function CreditCardVisual({
         ]}
       />
 
-      {/* Header row */}
       <View style={styles.topRow}>
         <View style={[styles.bankWrap, { gap: space.xs }]}>
           <Text
@@ -106,7 +105,6 @@ export function CreditCardVisual({
         )}
       </View>
 
-      {/* Bottom row */}
       <View style={[styles.bottomRow, { gap: space.sm }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Text

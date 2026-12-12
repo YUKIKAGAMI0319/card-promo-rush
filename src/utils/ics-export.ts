@@ -86,7 +86,7 @@ export function generateIcsContent(promos: PromoEvent[], cards: CreditCard[]): s
       lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${byDay}`);
     }
 
-    const offsets = promo.reminderOffsets.length > 0 ? promo.reminderOffsets : [10, 0];
+    const offsets = promo.reminderOffsets.length > 0 ? promo.reminderOffsets : [5, 3, 1];
     for (const offset of offsets) {
       lines.push('BEGIN:VALARM');
       lines.push('ACTION:DISPLAY');

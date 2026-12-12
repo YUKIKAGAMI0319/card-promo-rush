@@ -12,7 +12,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -26,10 +25,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/app-button';
 import { AppCard } from '@/components/app-card';
 import { CreditCardVisual } from '@/components/credit-card-visual';
+import { DismissibleBottomSheet } from '@/components/dismissible-bottom-sheet';
 import { useDesignSystem } from '@/constants/design-system';
 import { usePromoStore } from '@/store/promo-store';
 import type { CardNetwork, CardThemeId } from '@/types/models';
 import { TAIWAN_BANK_CATALOG } from '@/utils/bank-catalog';
+import { safeGoBack } from '@/utils/navigation';
 import { CARD_THEME_LIST } from '@/utils/seed-data';
 import {
   canAddAnotherCard,
@@ -40,7 +41,7 @@ import {
 export default function CardEditorModal() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const insets = useSafeAreaInsets();
-  const { colors, radius, space, type, iconSize, strokeWidth, overlayColor } = useDesignSystem();
+  const { colors, radius, space, type, iconSize, strokeWidth } = useDesignSystem();
 
   const { cards, isPro, addCard, updateCard, deleteCard, showToast } = usePromoStore();
   const existing = cards.find((c) => c.id === id);
@@ -71,12 +72,25 @@ export default function CardEditorModal() {
     );
   }, [issuerOptions, bankSearch]);
 
+  const isPreviewingLockedTheme =
+    !isPro && isProCardTheme(theme) && existing?.theme !== theme;
+
   const handleSave = () => {
     if (!existing && !canAddAnotherCard(cards, isPro)) {
       router.push({
         pathname: '/paywall',
         params: {
           reason: `免費版最多可管理 ${FREE_TIER_LIMITS.maxCards} 張信用卡，升級 Pro 即可無限新增！`,
+        },
+      });
+      return;
+    }
+    if (isPreviewingLockedTheme) {
+      const selectedThemeMeta = CARD_THEME_LIST.find((t) => t.id === theme);
+      router.push({
+        pathname: '/paywall',
+        params: {
+          reason: `「${selectedThemeMeta?.name ?? 'Pro 主題'}」為 Pro 專屬卡面配色，升級 Pro 即可解鎖全 7 色！`,
         },
       });
       return;
@@ -95,7 +109,7 @@ export default function CardEditorModal() {
     } else {
       addCard({ bankName, cardName, network, lastFour, theme, note });
     }
-    router.back();
+    safeGoBack('/cards');
   };
 
   const handleDelete = () => {
@@ -103,7 +117,7 @@ export default function CardEditorModal() {
     if (Platform.OS === 'web') {
       if (window.confirm(`確定要刪除「${existing.cardName}」及其綁定的優惠活動嗎？`)) {
         deleteCard(existing.id);
-        router.back();
+        safeGoBack('/cards');
       }
       return;
     }
@@ -117,7 +131,7 @@ export default function CardEditorModal() {
           style: 'destructive',
           onPress: () => {
             deleteCard(existing.id);
-            router.back();
+            safeGoBack('/cards');
           },
         },
       ]
@@ -148,7 +162,7 @@ export default function CardEditorModal() {
           title: existing ? '編輯信用卡' : '新增信用卡',
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => safeGoBack('/cards')}
               hitSlop={8}
               style={styles.headerAction}>
               <Text style={[type.body, { color: colors.text.secondary, fontWeight: '500' }]}>
@@ -177,7 +191,7 @@ export default function CardEditorModal() {
             gap: space.md,
           },
         ]}>
-        {/* Live Preview */}
+
         <CreditCardVisual
           card={{
             id: existing?.id ?? 'preview',
@@ -191,7 +205,6 @@ export default function CardEditorModal() {
           }}
         />
 
-        {/* Form Fields */}
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.caption, { color: colors.text.secondary }]}>
             發卡銀行 / 國際組織
@@ -316,18 +329,7 @@ export default function CardEditorModal() {
               return (
                 <Pressable
                   key={item.id}
-                  onPress={() => {
-                    if (lockedTheme) {
-                      router.push({
-                        pathname: '/paywall',
-                        params: {
-                          reason: `「${item.name}」為 Pro 專屬卡面配色，升級 Pro 即可解鎖全 7 色！`,
-                        },
-                      });
-                      return;
-                    }
-                    setTheme(item.id);
-                  }}
+                  onPress={() => setTheme(item.id)}
                   style={[
                     styles.themeOption,
                     {
@@ -355,6 +357,26 @@ export default function CardEditorModal() {
               );
             })}
           </View>
+
+          {isPreviewingLockedTheme ? (
+            <View
+              style={[
+                {
+                  backgroundColor: colors.status.warningSoft,
+                  borderRadius: radius.sm,
+                  paddingHorizontal: space.sm,
+                  paddingVertical: space.xs,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space.xs,
+                },
+              ]}>
+              <Crown size={14} color={colors.status.warning} strokeWidth={strokeWidth} />
+              <Text style={[type.micro, { color: colors.status.warning, flex: 1 }]}>
+                目前正在預覽 Pro 專屬卡面，按下儲存時將引導升級解鎖，或改選免費配色即可直接儲存。
+              </Text>
+            </View>
+          ) : null}
 
           <Text style={[type.caption, { color: colors.text.secondary, marginTop: space.xs }]}>
             卡片備註（選填）
@@ -393,49 +415,23 @@ export default function CardEditorModal() {
         ) : null}
       </ScrollView>
 
-      {/* Searchable Bank / Issuer Picker Bottom Sheet */}
-      <Modal
+      <DismissibleBottomSheet
         visible={bankSheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setBankSheetOpen(false)}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={[styles.sheetOverlay, { backgroundColor: overlayColor }]}>
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setBankSheetOpen(false)}
-          />
-          <View
-            style={[
-              styles.sheetContainer,
-              {
-                backgroundColor: colors.bg.surfaceElevated,
-                borderTopLeftRadius: radius.xl,
-                borderTopRightRadius: radius.xl,
-                paddingHorizontal: space.md,
-                paddingTop: space.sm,
-                paddingBottom: Math.max(insets.bottom, space.md),
-                gap: space.sm,
-              },
-            ]}>
-            <View
-              style={[
-                styles.sheetHandle,
-                { backgroundColor: colors.border.subtle, borderRadius: radius.full },
-              ]}
-            />
-            <View style={styles.sheetHeader}>
-              <Text style={[type.title, { color: colors.text.primary }]}>
-                選擇發卡銀行 / 國際組織
-              </Text>
-              <Pressable
-                onPress={() => setBankSheetOpen(false)}
-                hitSlop={8}
-                style={styles.sheetCloseBtn}>
-                <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
-              </Pressable>
-            </View>
+        onClose={() => setBankSheetOpen(false)}
+        avoidKeyboard
+        header={
+          <View style={styles.sheetHeader}>
+            <Text style={[type.title, { color: colors.text.primary }]}>
+              選擇發卡銀行 / 國際組織
+            </Text>
+            <Pressable
+              onPress={() => setBankSheetOpen(false)}
+              hitSlop={8}
+              style={styles.sheetCloseBtn}>
+              <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
+            </Pressable>
+          </View>
+        }>
 
             <View
               style={[
@@ -535,9 +531,7 @@ export default function CardEditorModal() {
                 );
               })}
             </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </DismissibleBottomSheet>
     </KeyboardAvoidingView>
   );
 }

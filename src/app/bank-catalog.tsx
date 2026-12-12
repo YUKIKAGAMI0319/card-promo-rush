@@ -47,6 +47,7 @@ import {
   type BankCatalogEntry,
   TAIWAN_BANK_CATALOG,
 } from '@/utils/bank-catalog';
+import { safeGoBack } from '@/utils/navigation';
 import { canAddAnotherCard, FREE_TIER_LIMITS, isProCardTheme } from '@/utils/subscription';
 
 const OWNED_ROW_HEIGHT = 48;
@@ -239,7 +240,7 @@ function DraggableOwnedCardRow({
 export default function BankCatalogModal() {
   const insets = useSafeAreaInsets();
   const { colors, radius, space, type, iconSize, strokeWidth } = useDesignSystem();
-  const { cards, isPro, addCard, deleteCard, reorderCards, showToast } = usePromoStore();
+  const { cards, promos, isPro, addCard, deleteCard, reorderCards, showToast } = usePromoStore();
 
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [selectedBank, setSelectedBank] = useState<BankCatalogEntry | null>(null);
@@ -293,8 +294,8 @@ export default function BankCatalogModal() {
     );
   }, [selectedBank, cardSearchQuery]);
 
-  const isOwned = (bankName: string, cardName: string, network: CardNetwork) => {
-    return cards.some(
+  const findOwnedCard = (bankName: string, cardName: string, network: CardNetwork) => {
+    return cards.find(
       (c) =>
         c.bankName.includes(bankName) &&
         c.cardName === cardName &&
@@ -302,15 +303,47 @@ export default function BankCatalogModal() {
     );
   };
 
-  const handleAddNetworkCard = (
+  const isOwned = (bankName: string, cardName: string, network: CardNetwork) => {
+    return Boolean(findOwnedCard(bankName, cardName, network));
+  };
+
+  const handleToggleNetworkCard = (
     bank: BankCatalogEntry,
     item: BankCardCatalogItem,
     network: CardNetwork
   ) => {
-    if (isOwned(bank.bankName, item.cardName, network)) {
-      showToast(`「${item.cardName} (${network})」已在您的卡夾中`, 'info');
+    const ownedCard = findOwnedCard(bank.bankName, item.cardName, network);
+    if (ownedCard) {
+      const boundPromoCount = promos.filter((p) => p.cardId === ownedCard.id).length;
+      const displayName = `${item.cardName} (${network})`;
+      if (boundPromoCount > 0) {
+        const message = `「${displayName}」已綁定 ${boundPromoCount} 筆搶登錄活動，取消加入會一併移除這些活動，確定要取消嗎？`;
+        if (Platform.OS === 'web') {
+          if (window.confirm(message)) {
+            deleteCard(ownedCard.id);
+            showToast(`已取消加入「${displayName}」`, 'info');
+          }
+          return;
+        }
+        Alert.alert('取消加入信用卡', message, [
+          { text: '保留', style: 'cancel' },
+          {
+            text: '確定取消',
+            style: 'destructive',
+            onPress: () => {
+              deleteCard(ownedCard.id);
+              showToast(`已取消加入「${displayName}」`, 'info');
+            },
+          },
+        ]);
+        return;
+      }
+
+      deleteCard(ownedCard.id);
+      showToast(`已取消加入「${displayName}」`, 'info');
       return;
     }
+
     if (!canAddAnotherCard(cards, isPro)) {
       router.push({
         pathname: '/paywall',
@@ -369,6 +402,7 @@ export default function BankCatalogModal() {
               <Pressable
                 onPress={() => {
                   setSelectedBank(null);
+                  setSearchQuery('');
                   setCardSearchQuery('');
                   setExpandedCardId(null);
                 }}
@@ -383,7 +417,7 @@ export default function BankCatalogModal() {
               </Pressable>
             ) : (
               <Pressable
-                onPress={() => router.back()}
+                onPress={() => safeGoBack('/cards')}
                 hitSlop={8}
                 style={styles.headerAction}>
                 <Text style={[type.body, { color: colors.text.secondary, fontWeight: '500' }]}>
@@ -407,7 +441,7 @@ export default function BankCatalogModal() {
             gap: space.md,
           },
         ]}>
-        {/* Step 1: Bank List (matching Reference Image 2) */}
+
         {!selectedBank ? (
           <>
             <View
@@ -448,7 +482,6 @@ export default function BankCatalogModal() {
               ) : null}
             </View>
 
-            {/* Current Held Cards Summary */}
             {cards.length > 0 ? (
               <AppCard variant="subtle" style={{ gap: space.sm, overflow: 'visible' }}>
                 <View style={styles.rowBetween}>
@@ -556,7 +589,7 @@ export default function BankCatalogModal() {
             />
           </>
         ) : (
-          /* Step 2: Cards of Selected Bank with Multi-Network Selection (matching Reference Image 3) */
+
           <>
             <View
               style={[
@@ -597,7 +630,7 @@ export default function BankCatalogModal() {
             </View>
 
             <Text style={[type.caption, { color: colors.text.secondary }]}>
-              共收錄 {selectedBank.cards.length} 款現役卡別；點擊右側「＋」快速加入，同卡種支援分別挑選 VISA / JCB / Mastercard。
+              點擊加入卡片，再點一次即可取消
             </Text>
 
             <View style={{ gap: space.sm }}>
@@ -606,6 +639,10 @@ export default function BankCatalogModal() {
                 const isExpanded = expandedCardId === item.id;
                 const singleNet = item.networks[0];
                 const singleOwned = !isMulti && isOwned(selectedBank.bankName, item.cardName, singleNet);
+                const ownedNetCount = item.networks.filter((net) =>
+                  isOwned(selectedBank.bankName, item.cardName, net)
+                ).length;
+                const hasAnyOwned = singleOwned || (isMulti && ownedNetCount > 0);
 
                 return (
                   <AppCard key={item.id} style={{ gap: space.sm }}>
@@ -613,8 +650,8 @@ export default function BankCatalogModal() {
                       onPress={() => {
                         if (isMulti) {
                           setExpandedCardId((prev) => (prev === item.id ? null : item.id));
-                        } else if (!singleOwned) {
-                          handleAddNetworkCard(selectedBank, item, singleNet);
+                        } else {
+                          handleToggleNetworkCard(selectedBank, item, singleNet);
                         }
                       }}
                       style={styles.bankRow}>
@@ -634,9 +671,33 @@ export default function BankCatalogModal() {
                       </View>
 
                       <View style={{ flex: 1, gap: 4 }}>
-                        <Text style={[type.headline, { color: colors.text.primary }]}>
-                          {item.cardName}
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' }}>
+                          <Text style={[type.headline, { color: colors.text.primary }]}>
+                            {item.cardName}
+                          </Text>
+                          {isMulti && ownedNetCount > 0 ? (
+                            <View
+                              style={[
+                                styles.netPill,
+                                {
+                                  backgroundColor: colors.status.successSoft,
+                                  borderRadius: radius.full,
+                                },
+                              ]}>
+                              <Text
+                                style={[
+                                  type.micro,
+                                  {
+                                    color: colors.status.success,
+                                    fontWeight: '700',
+                                    fontVariant: ['tabular-nums'],
+                                  },
+                                ]}>
+                                已加入 {ownedNetCount}/{item.networks.length}
+                              </Text>
+                            </View>
+                          ) : null}
+                        </View>
                         {item.highlight ? (
                           <Text style={[type.micro, { color: colors.text.secondary }]}>
                             {item.highlight}
@@ -680,20 +741,20 @@ export default function BankCatalogModal() {
                           if (isMulti) {
                             setExpandedCardId((prev) => (prev === item.id ? null : item.id));
                           } else {
-                            handleAddNetworkCard(selectedBank, item, singleNet);
+                            handleToggleNetworkCard(selectedBank, item, singleNet);
                           }
                         }}
                         hitSlop={8}
                         style={[
                           styles.addPlusBtn,
                           {
-                            backgroundColor: singleOwned
+                            backgroundColor: hasAnyOwned
                               ? colors.status.successSoft
                               : colors.brand.soft,
                             borderRadius: radius.full,
                           },
                         ]}>
-                        {singleOwned ? (
+                        {hasAnyOwned ? (
                           <Check
                             size={iconSize.md}
                             color={colors.status.success}
@@ -709,7 +770,6 @@ export default function BankCatalogModal() {
                       </Pressable>
                     </Pressable>
 
-                    {/* Multi-Network Selection Row (VISA / JCB / Mastercard) */}
                     {isMulti && isExpanded ? (
                       <View
                         style={[
@@ -721,7 +781,7 @@ export default function BankCatalogModal() {
                           },
                         ]}>
                         <Text style={[type.caption, { color: colors.text.secondary }]}>
-                          選擇要加入的發卡組織版本：
+                          選擇發卡組織版本（再點一次已加入項目即可取消）：
                         </Text>
                         <View style={[styles.networkBadgesRow, { gap: space.sm }]}>
                           {item.networks.map((net) => {
@@ -729,7 +789,7 @@ export default function BankCatalogModal() {
                             return (
                               <Pressable
                                 key={net}
-                                onPress={() => handleAddNetworkCard(selectedBank, item, net)}
+                                onPress={() => handleToggleNetworkCard(selectedBank, item, net)}
                                 style={[
                                   styles.networkActionBtn,
                                   {

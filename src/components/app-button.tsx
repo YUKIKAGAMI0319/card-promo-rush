@@ -18,10 +18,6 @@ interface AppButtonProps {
   variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'fab';
 }
 
-/**
- * Platform-neutral button enforcing DESIGN_SYSTEM.md min 48px touch target,
- * semantic tokens, and 8pt spacing.
- */
 export function AppButton({
   label,
   onPress,

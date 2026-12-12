@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { AlertCircle, CheckCircle2, Crown, Lock } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +8,7 @@ import { AppButton } from '@/components/app-button';
 import { AppCard } from '@/components/app-card';
 import { useDesignSystem } from '@/constants/design-system';
 import { usePromoStore } from '@/store/promo-store';
+import { safeGoBack } from '@/utils/navigation';
 import {
   FREE_TIER_LIMITS,
   getRemainingTrialDays,
@@ -54,7 +55,7 @@ export default function PaywallModal() {
 
   const handleSubscribe = () => {
     subscribeToPlan(selectedPlan);
-    router.back();
+    safeGoBack('/');
   };
 
   return (
@@ -64,7 +65,7 @@ export default function PaywallModal() {
           title: '升級卡優惠 Pro',
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => safeGoBack('/')}
               hitSlop={8}
               style={styles.headerAction}>
               <Text style={[type.body, { color: colors.text.secondary, fontWeight: '500' }]}>
@@ -85,7 +86,7 @@ export default function PaywallModal() {
             gap: space.md,
           },
         ]}>
-        {/* Context Trigger Reason Banner */}
+
         {reason ? (
           <View
             style={[
@@ -109,7 +110,6 @@ export default function PaywallModal() {
           </View>
         ) : null}
 
-        {/* Signature Soft Iris Hero Card */}
         <AppCard variant="hero" padding="lg" style={{ gap: space.sm }}>
           <View
             style={[
@@ -172,7 +172,6 @@ export default function PaywallModal() {
           ) : null}
         </AppCard>
 
-        {/* Plan Selector (Monthly NT$40 / Yearly NT$300) */}
         <View style={{ gap: space.sm }}>
           {SUBSCRIPTION_PLANS.map((plan) => {
             const selected = selectedPlan === plan.id;
@@ -256,7 +255,6 @@ export default function PaywallModal() {
           })}
         </View>
 
-        {/* Primary CTA */}
         {!isPaidPro ? (
           <View style={{ gap: space.xs }}>
             <AppButton
@@ -295,12 +293,11 @@ export default function PaywallModal() {
             label="開發預覽：切換回免費版（Free）體驗額度門檻"
             onPress={() => {
               downgradeToFreePreview();
-              router.back();
+              safeGoBack('/');
             }}
           />
         ) : null}
 
-        {/* Free vs Pro Comparison Table */}
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.headline, { color: colors.text.primary }]}>
             免費版 vs. Pro 專業版完整比較
@@ -352,7 +349,6 @@ export default function PaywallModal() {
           ))}
         </AppCard>
 
-        {/* Cancellation & Downgrade Notice */}
         <AppCard
           style={{
             gap: space.xs,
@@ -372,19 +368,18 @@ export default function PaywallModal() {
           <Text style={[type.caption, { color: colors.text.secondary, lineHeight: 20 }]}>
             • 退訂或訂閱到期後，系統將自動移除超出免費版上限的信用卡，僅保留「最開始登錄的 {FREE_TIER_LIMITS.maxCards} 張信用卡」（其餘卡片與綁定活動將一併移除）。{'\n'}
             • 優惠活動排程最多保留最初建立的 {FREE_TIER_LIMITS.maxPromos} 個，每項活動提醒縮減為最接近開搶的 {FREE_TIER_LIMITS.maxReminderOffsetsPerPromo} 段。{'\n'}
-            • 單卡年度／總次數上限追蹤僅保留最初設定的 {FREE_TIER_LIMITS.maxQuotaTrackedPromos} 項，尊爵卡面將恢復為基礎配色，且一鍵複製、.ics 行事曆匯出與 JSON 備份還原等 Pro 功能將一併取消。{'\n'}
+            • 單卡年度／總次數上限追蹤僅保留最初設定的 {FREE_TIER_LIMITS.maxQuotaTrackedPromos} 項，尊爵卡面將恢復為基礎配色，且一鍵複製、行事曆匯出與資料備份還原等 Pro 功能將一併取消。{'\n'}
             • 跨區切換 Apple ID 保護：若您平常會切換日本／美國等跨區商店帳號，訂閱有效期內不會因切換商店帳號而失效或誤刪卡片；若續訂期間遇到帳號不同，系統將保留 7 天跨區緩衝期，期間內切回原購買帳號點擊「恢復購買」即可無縫延續。
           </Text>
         </AppCard>
 
-        {/* Restore Purchases & Apple Disclosure */}
         <View style={{ alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs }}>
           <Pressable
             onPress={handleRestorePress}
             hitSlop={8}
             style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={[type.caption, { color: colors.brand.primary, fontWeight: '600' }]}>
-              恢復購買紀錄（Restore Purchases）
+              恢復購買紀錄
             </Text>
           </Pressable>
 
@@ -435,8 +430,7 @@ export default function PaywallModal() {
 
           <Text style={[type.micro, { color: colors.text.tertiary, lineHeight: 16 }]}>
             • 新戶首次開啟即免費享有 {NEW_USER_FREE_TRIAL_DAYS} 天完整 Pro 試用；若於試用期間訂閱，系統將自動以「新戶免費試用剩餘天數＋訂閱天數」疊加計算到期日。{'\n'}
-            • 確認購買後，費用將透過您的 Apple ID 帳戶扣款，並於當期結束前至少 24 小時前未關閉自動續訂時自動續訂。{'\n'}
-            • 開發預覽環境點擊訂閱將立即模擬解鎖 Pro 權限，正式上架可對接 StoreKit 2 / RevenueCat（產品 ID：{activePlanOption.storeKitProductId}）。
+            • 確認購買後，費用將透過您的 Apple ID 帳戶扣款，並於當期結束前至少 24 小時前未關閉自動續訂時自動續訂。
           </Text>
         </View>
       </ScrollView>

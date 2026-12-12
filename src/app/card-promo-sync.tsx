@@ -16,6 +16,7 @@ import { AppCard } from '@/components/app-card';
 import { AppEmptyState } from '@/components/app-state-view';
 import { useDesignSystem } from '@/constants/design-system';
 import { usePromoStore } from '@/store/promo-store';
+import { safeGoBack } from '@/utils/navigation';
 import {
   buildLivePromoSearchUrl,
   filterTemplatesForUserCards,
@@ -95,7 +96,7 @@ export default function CardPromoSyncModal() {
           title: '搜尋已登錄卡片活動',
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => safeGoBack('/cards')}
               hitSlop={8}
               style={styles.headerAction}>
               <Text style={[type.body, { color: colors.text.secondary }]}>關閉</Text>
@@ -114,7 +115,7 @@ export default function CardPromoSyncModal() {
             gap: space.md,
           },
         ]}>
-        {/* Manual Sync Control Card */}
+
         <AppCard style={{ gap: space.sm }}>
           <View style={[styles.rowInline, { gap: space.sm }]}>
             <Sparkles
@@ -225,7 +226,7 @@ export default function CardPromoSyncModal() {
           />
         ) : (
           <>
-            {/* Section 1: Matched Official Promo Templates */}
+
             <View style={{ gap: space.sm }}>
               <Text style={[type.headline, { color: colors.text.primary }]}>
                 專屬配對範本（{matchResult.matched.length} 筆）
@@ -312,7 +313,6 @@ export default function CardPromoSyncModal() {
               )}
             </View>
 
-            {/* Section 2: Per-Card Live Web Search */}
             <View style={{ gap: space.sm }}>
               <View style={{ gap: 2 }}>
                 <Text style={[type.headline, { color: colors.text.primary }]}>

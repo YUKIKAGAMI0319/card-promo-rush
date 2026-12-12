@@ -24,7 +24,6 @@ function bankNamesMatch(cardBank: string, templateBank?: string): boolean {
   if (!a || !b) return false;
   if (a.includes(b) || b.includes(a)) return true;
 
-  // Handle common short bank names (e.g. 富邦 vs 台北富邦, 國泰 vs 國泰世華, 中信 vs 中國信託)
   const aliases: string[][] = [
     ['富邦', '台北富邦'],
     ['國泰', '國泰世華'],
@@ -85,10 +84,6 @@ function isNetworkWideTemplate(tpl: PromoQuickTemplate): boolean {
   );
 }
 
-/**
- * Extracts explicit network restrictions from a template (either `requiredNetwork`
- * or unambiguous network names in `tag` / `title`, e.g. "LINE Pay VISA 卡", "VISA / Mastercard").
- */
 function getTemplateRequiredNetworks(tpl: PromoQuickTemplate): CardNetwork[] {
   if (tpl.requiredNetwork) {
     return [tpl.requiredNetwork];
@@ -102,11 +97,6 @@ function getTemplateRequiredNetworks(tpl: PromoQuickTemplate): CardNetwork[] {
   return found;
 }
 
-/**
- * Fallback card-product keyword inference for templates that do not explicitly set `cardKeywords`
- * (e.g. remote GitHub Pages templates). Prevents same-bank different-card promos from leaking
- * across distinct co-branded / product cards (e.g. LINE Pay vs uniopen, Costco vs J 卡).
- */
 const CARD_PRODUCT_PATTERNS: { pattern: RegExp; keywords: string[] }[] = [
   { pattern: /uniopen/i, keywords: ['uniopen'] },
   { pattern: /中信\s*line\s*pay|line\s*pay\s*(?:visa|jcb|mastercard|信用)?卡/i, keywords: ['linepay'] },
@@ -157,7 +147,7 @@ function cardMatchesNetworks(card: CreditCard, requiredNetworks: CardNetwork[]):
   if (card.network) {
     return requiredNetworks.includes(card.network);
   }
-  // If user didn't set a network on a custom card, infer safely from name
+
   if (requiredNetworks.length === 1 && requiredNetworks[0] === 'JCB') {
     return isJcbCard(card);
   }
@@ -181,7 +171,6 @@ export function doesCardMatchTemplate(
 ): boolean {
   const requiredNetworks = getTemplateRequiredNetworks(tpl);
 
-  // 1. Cross-bank card network org promos (e.g. JCB 國際組織)
   if (isNetworkWideTemplate(tpl)) {
     if (requiredNetworks.length > 0) {
       return cardMatchesNetworks(card, requiredNetworks);
@@ -189,17 +178,14 @@ export function doesCardMatchTemplate(
     return isJcbCard(card);
   }
 
-  // 2. Bank-specific promos MUST match the issuing bank
   if (!tpl.bankName || !bankNamesMatch(card.bankName, tpl.bankName)) {
     return false;
   }
 
-  // 3. If the promo restricts to specific network(s) (e.g. LINE Pay VISA / JCB, VISA/Mastercard), enforce it
   if (requiredNetworks.length > 0 && !cardMatchesNetworks(card, requiredNetworks)) {
     return false;
   }
 
-  // 4. If the promo is specific to certain card product(s) of that bank, enforce card name match
   const cardKeywords = getEffectiveCardKeywords(tpl);
   if (cardKeywords.length > 0) {
     const normalizedCardName = normalizeText(card.cardName);
@@ -212,11 +198,6 @@ export function doesCardMatchTemplate(
   return true;
 }
 
-/**
- * Matches promo templates strictly against the user's currently registered cards
- * (by issuing bank, card network, AND specific card product when applicable)
- * so unrelated banks or different card products of the same bank are hidden by default.
- */
 export function filterTemplatesForUserCards(
   templates: PromoQuickTemplate[],
   cards: CreditCard[]
@@ -262,10 +243,6 @@ export function filterTemplatesForUserCards(
   };
 }
 
-/**
- * Matches promo templates strictly against ONE specific credit card
- * (used when the user taps "新增活動" from a specific card on the Cards tab).
- */
 export function filterTemplatesForSingleCard(
   templates: PromoQuickTemplate[],
   card: CreditCard | null | undefined
@@ -276,10 +253,6 @@ export function filterTemplatesForSingleCard(
   );
 }
 
-/**
- * Builds a live current-year Google search URL for a specific registered card / bank
- * so users can manually look up newly announced promos right after adding any card.
- */
 export function buildLivePromoSearchUrl(
   card: CreditCard,
   year: number = new Date().getFullYear()

@@ -10,10 +10,6 @@ interface AppCardProps {
   padding?: 'none' | 'md' | 'lg';
 }
 
-/**
- * Platform-neutral card surface strictly following DESIGN_SYSTEM.md:
- * Uses background contrast + 1px subtle border + soft light-mode elevation (zero BlurView).
- */
 export function AppCard({
   children,
   style,

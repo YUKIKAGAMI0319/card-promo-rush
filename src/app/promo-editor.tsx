@@ -20,7 +20,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -34,9 +33,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/app-button';
 import { AppCard } from '@/components/app-card';
+import { DismissibleBottomSheet } from '@/components/dismissible-bottom-sheet';
 import { useDesignSystem } from '@/constants/design-system';
 import { usePromoStore } from '@/store/promo-store';
 import type { QuotaLimitType, ScheduleType } from '@/types/models';
+import { safeGoBack } from '@/utils/navigation';
 import {
   formatTimeHHMM,
   getMonthlyDays,
@@ -83,7 +84,7 @@ export default function PromoEditorModal() {
     templateId?: string;
   }>();
   const insets = useSafeAreaInsets();
-  const { colors, radius, space, type, iconSize, strokeWidth, overlayColor } = useDesignSystem();
+  const { colors, radius, space, type, iconSize, strokeWidth } = useDesignSystem();
 
   const {
     cards,
@@ -156,7 +157,9 @@ export default function PromoEditorModal() {
             -FREE_TIER_LIMITS.maxReminderOffsetsPerPromo
           );
     }
-    return isPro ? [30, 10, 5, 1, 0] : [10, 0];
+    return isPro
+      ? [5, 3, 1]
+      : [5, 3, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo);
   });
   const [quotaType, setQuotaType] = useState<QuotaLimitType>(() => {
     if (existing?.quotaType) return existing.quotaType;
@@ -178,7 +181,6 @@ export default function PromoEditorModal() {
   const [enabled, setEnabled] = useState<boolean>(existing?.enabled ?? true);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
-  // Bottom Sheet states for Template Picker & Card Picker
   const [templateSheetOpen, setTemplateSheetOpen] = useState(false);
   const [templateSearch, setTemplateSearch] = useState('');
   const [templateScope, setTemplateScope] = useState<'current_card' | 'my_cards' | 'all'>(
@@ -262,7 +264,7 @@ export default function PromoEditorModal() {
   const toggleMonthlyDay = (day: number) => {
     setDaysOfMonth((prev) => {
       if (prev.includes(day)) {
-        if (prev.length <= 1) return prev; // Keep at least 1 day selected
+        if (prev.length <= 1) return prev;
         return prev.filter((d) => d !== day);
       }
       return [...prev, day].sort((a, b) => a - b);
@@ -394,7 +396,12 @@ export default function PromoEditorModal() {
       onceDate: onceDate.trim(),
       hour,
       minute,
-      reminderOffsets: reminderOffsets.length > 0 ? reminderOffsets : [10, 0],
+      reminderOffsets:
+        reminderOffsets.length > 0
+          ? reminderOffsets
+          : isPro
+            ? [5, 3, 1]
+            : [5, 3, 1].slice(-FREE_TIER_LIMITS.maxReminderOffsetsPerPromo),
       quotaType,
       maxQuota: quotaType === 'unlimited' ? undefined : Math.max(1, maxQuota),
       enabled,
@@ -407,7 +414,7 @@ export default function PromoEditorModal() {
     } else {
       addPromo(payload, quotaType === 'unlimited' ? 0 : initialUsedThisYear);
     }
-    router.back();
+    safeGoBack('/');
   };
 
   const handleDelete = () => {
@@ -415,7 +422,7 @@ export default function PromoEditorModal() {
     if (Platform.OS === 'web') {
       if (window.confirm(`確定要刪除「${existing.title}」嗎？`)) {
         deletePromo(existing.id);
-        router.back();
+        safeGoBack('/');
       }
       return;
     }
@@ -426,7 +433,7 @@ export default function PromoEditorModal() {
         style: 'destructive',
         onPress: () => {
           deletePromo(existing.id);
-          router.back();
+          safeGoBack('/');
         },
       },
     ]);
@@ -450,6 +457,60 @@ export default function PromoEditorModal() {
   const existingQuota = existing ? getQuotaStatus(existing, currentYear) : null;
   const hasHighDay = daysOfMonth.some((d) => d >= 29);
 
+  const hasUnsavedChanges = useMemo(() => {
+    if (existing) {
+      return (
+        effectiveCardId !== existing.cardId ||
+        title !== existing.title ||
+        rewardSummary !== existing.rewardSummary ||
+        registrationUrl !== (existing.registrationUrl ?? '') ||
+        scheduleType !== existing.scheduleType ||
+        hour !== existing.hour ||
+        minute !== existing.minute ||
+        quotaType !== existing.quotaType ||
+        notes !== (existing.notes ?? '')
+      );
+    }
+    return (
+      title.trim() !== (initialTemplate?.title ?? '') ||
+      rewardSummary.trim() !== (initialTemplate?.rewardSummary ?? '') ||
+      registrationUrl.trim() !== (initialTemplate?.registrationUrl ?? '') ||
+      notes.trim().length > 0 ||
+      Boolean(selectedTemplateTag)
+    );
+  }, [
+    existing,
+    effectiveCardId,
+    title,
+    rewardSummary,
+    registrationUrl,
+    scheduleType,
+    hour,
+    minute,
+    quotaType,
+    notes,
+    initialTemplate,
+    selectedTemplateTag,
+  ]);
+
+  const handleCancel = () => {
+    if (!hasUnsavedChanges) {
+      safeGoBack('/');
+      return;
+    }
+    const message = '您有尚未儲存的內容，確定要放棄並離開嗎？';
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) {
+        safeGoBack('/');
+      }
+      return;
+    }
+    Alert.alert('放棄變更', message, [
+      { text: '繼續編輯', style: 'cancel' },
+      { text: '放棄離開', style: 'destructive', onPress: () => safeGoBack('/') },
+    ]);
+  };
+
   return (
     <KeyboardAvoidingView
       style={[styles.screen, { backgroundColor: colors.bg.canvas }]}
@@ -459,7 +520,7 @@ export default function PromoEditorModal() {
           title: existing ? '編輯搶優惠活動' : '新增搶優惠活動',
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={handleCancel}
               hitSlop={8}
               style={styles.headerAction}>
               <Text style={[type.body, { color: colors.text.secondary, fontWeight: '500' }]}>
@@ -488,67 +549,7 @@ export default function PromoEditorModal() {
             gap: space.md,
           },
         ]}>
-        {/* Popular Promo Templates Trigger -> Bottom Sheet (No Emoji, No Horizontal Scroll) */}
-        {!existing ? (
-          <AppCard style={{ gap: space.sm }}>
-            <View style={[styles.rowInline, { gap: space.xs }]}>
-              <Sparkles
-                size={iconSize.sm}
-                color={colors.brand.primary}
-                strokeWidth={strokeWidth}
-              />
-              <Text style={[type.headline, { color: colors.text.primary }]}>
-                套用熱門搶登錄範本
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => {
-                setTemplateSearch('');
-                setTemplateSheetOpen(true);
-              }}
-              style={({ pressed }) => [
-                styles.pickerTrigger,
-                {
-                  backgroundColor: selectedTemplateTag
-                    ? colors.brand.soft
-                    : colors.bg.surfaceSubtle,
-                  borderColor: selectedTemplateTag
-                    ? colors.brand.primary
-                    : colors.border.subtle,
-                  borderRadius: radius.md,
-                  paddingHorizontal: space.md,
-                  gap: space.sm,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}>
-              <Text
-                style={[
-                  type.body,
-                  {
-                    color: selectedTemplateTag
-                      ? colors.brand.onSoft
-                      : colors.text.secondary,
-                    fontWeight: selectedTemplateTag ? '600' : '400',
-                    flex: 1,
-                  },
-                ]}
-                numberOfLines={1}>
-                {selectedTemplateTag
-                  ? `已套用：${selectedTemplateTag}（點此更換）`
-                  : selectedCard && singleCardTemplates.length > 0
-                    ? `點此挑選「${selectedCard.cardName}」適用活動（${singleCardTemplates.length} 款）`
-                    : `點此挑選已登錄卡片活動（適用 ${matchedTemplatesOnly.length} 款）`}
-              </Text>
-              <ChevronDown
-                size={iconSize.sm}
-                color={selectedTemplateTag ? colors.brand.onSoft : colors.text.secondary}
-                strokeWidth={strokeWidth}
-              />
-            </Pressable>
-          </AppCard>
-        ) : null}
 
-        {/* Step 1: Select Card via Searchable Bottom Sheet (No Horizontal Scroll) */}
         <AppCard style={{ gap: space.sm }}>
           <View style={styles.rowBetween}>
             <Text style={[type.headline, { color: colors.text.primary }]}>
@@ -635,7 +636,65 @@ export default function PromoEditorModal() {
           )}
         </AppCard>
 
-        {/* Step 2: Promo Info & URL */}
+        {!existing ? (
+          <AppCard style={{ gap: space.sm }}>
+            <View style={[styles.rowInline, { gap: space.xs }]}>
+              <Sparkles
+                size={iconSize.sm}
+                color={colors.brand.primary}
+                strokeWidth={strokeWidth}
+              />
+              <Text style={[type.headline, { color: colors.text.primary }]}>
+                套用熱門搶登錄範本
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => {
+                setTemplateSearch('');
+                setTemplateSheetOpen(true);
+              }}
+              style={({ pressed }) => [
+                styles.pickerTrigger,
+                {
+                  backgroundColor: selectedTemplateTag
+                    ? colors.brand.soft
+                    : colors.bg.surfaceSubtle,
+                  borderColor: selectedTemplateTag
+                    ? colors.brand.primary
+                    : colors.border.subtle,
+                  borderRadius: radius.md,
+                  paddingHorizontal: space.md,
+                  gap: space.sm,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}>
+              <Text
+                style={[
+                  type.body,
+                  {
+                    color: selectedTemplateTag
+                      ? colors.brand.onSoft
+                      : colors.text.secondary,
+                    fontWeight: selectedTemplateTag ? '600' : '400',
+                    flex: 1,
+                  },
+                ]}
+                numberOfLines={1}>
+                {selectedTemplateTag
+                  ? `已套用：${selectedTemplateTag}（點此更換）`
+                  : selectedCard && singleCardTemplates.length > 0
+                    ? `點此挑選「${selectedCard.cardName}」適用活動（${singleCardTemplates.length} 款）`
+                    : `點此挑選已登錄卡片活動（適用 ${matchedTemplatesOnly.length} 款）`}
+              </Text>
+              <ChevronDown
+                size={iconSize.sm}
+                color={selectedTemplateTag ? colors.brand.onSoft : colors.text.secondary}
+                strokeWidth={strokeWidth}
+              />
+            </Pressable>
+          </AppCard>
+        ) : null}
+
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.headline, { color: colors.text.primary }]}>
             2. 優惠內容與登錄網址
@@ -709,7 +768,6 @@ export default function PromoEditorModal() {
           />
         </AppCard>
 
-        {/* Step 3: Schedule & Time (Multi-Day Monthly Support) */}
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.headline, { color: colors.text.primary }]}>
             3. 搶優惠日期與開搶時間
@@ -760,7 +818,6 @@ export default function PromoEditorModal() {
                 選擇每月開搶日期（可複選多天，目前：每月 {daysOfMonth.join('、')} 號）
               </Text>
 
-              {/* Quick Multi-Day Presets */}
               <View style={[styles.chipsWrap, { gap: space.sm }]}>
                 {MONTHLY_DAY_PRESETS.map((preset) => {
                   const isExact =
@@ -1017,7 +1074,6 @@ export default function PromoEditorModal() {
           </View>
         </AppCard>
 
-        {/* Step 4: Multi-stage Pre-event Reminders */}
         <AppCard style={{ gap: space.sm }}>
           <View style={styles.rowBetween}>
             <Text style={[type.headline, { color: colors.text.primary }]}>
@@ -1081,7 +1137,6 @@ export default function PromoEditorModal() {
           </View>
         </AppCard>
 
-        {/* Step 5: Per-Card Annual / Total Quota Tracker */}
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.headline, { color: colors.text.primary }]}>
             5. 單卡登錄次數上限追蹤
@@ -1373,7 +1428,6 @@ export default function PromoEditorModal() {
           )}
         </AppCard>
 
-        {/* Step 6: Notes */}
         <AppCard style={{ gap: space.sm }}>
           <Text style={[type.headline, { color: colors.text.primary }]}>
             6. 搶登錄攻略備註（選填）
@@ -1443,57 +1497,29 @@ export default function PromoEditorModal() {
         ) : null}
       </ScrollView>
 
-      {/* Bottom Sheet 1: Popular Promo Templates Picker */}
-      <Modal
+      <DismissibleBottomSheet
         visible={templateSheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setTemplateSheetOpen(false)}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={[styles.sheetOverlay, { backgroundColor: overlayColor }]}>
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setTemplateSheetOpen(false)}
-          />
-          <View
-            style={[
-              styles.sheetContainer,
-              {
-                backgroundColor: colors.bg.surfaceElevated,
-                borderTopLeftRadius: radius.xl,
-                borderTopRightRadius: radius.xl,
-                paddingHorizontal: space.md,
-                paddingTop: space.sm,
-                paddingBottom: Math.max(insets.bottom, space.md),
-                gap: space.sm,
-              },
-            ]}>
-            <View
-              style={[
-                styles.sheetHandle,
-                { backgroundColor: colors.border.subtle, borderRadius: radius.full },
-              ]}
-            />
-            <View style={styles.rowBetween}>
-              <View style={{ gap: 2 }}>
-                <Text style={[type.title, { color: colors.text.primary }]}>
-                  套用熱門搶登錄範本
-                </Text>
-                <Text style={[type.micro, styles.tabular, { color: colors.text.secondary }]}>
-                  已登錄卡片適用 {matchedTemplatesOnly.length} 筆 · 更新{' '}
-                  {promoTemplatesUpdatedAt.replace(/-/g, '/')}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setTemplateSheetOpen(false)}
-                hitSlop={8}
-                style={styles.sheetCloseBtn}>
-                <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
-              </Pressable>
+        onClose={() => setTemplateSheetOpen(false)}
+        avoidKeyboard
+        header={
+          <View style={styles.rowBetween}>
+            <View style={{ gap: 2 }}>
+              <Text style={[type.title, { color: colors.text.primary }]}>
+                套用熱門搶登錄範本
+              </Text>
+              <Text style={[type.micro, styles.tabular, { color: colors.text.secondary }]}>
+                更新 {promoTemplatesUpdatedAt.replace(/-/g, '/')}
+              </Text>
             </View>
+            <Pressable
+              onPress={() => setTemplateSheetOpen(false)}
+              hitSlop={8}
+              style={styles.sheetCloseBtn}>
+              <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
+            </Pressable>
+          </View>
+        }>
 
-            {/* Filter toggle: Current Card vs All My Cards vs All Banks + Manual Live Search */}
             <View style={[styles.rowBetween, { gap: space.xs, flexWrap: 'wrap' }]}>
               <View style={[styles.rowInline, { gap: space.xs, flexWrap: 'wrap' }]}>
                 {selectedCard ? (
@@ -1690,53 +1716,25 @@ export default function PromoEditorModal() {
                 );
               })}
             </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </DismissibleBottomSheet>
 
-      {/* Bottom Sheet 2: Bind Credit Card Picker */}
-      <Modal
+      <DismissibleBottomSheet
         visible={cardSheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setCardSheetOpen(false)}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={[styles.sheetOverlay, { backgroundColor: overlayColor }]}>
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setCardSheetOpen(false)}
-          />
-          <View
-            style={[
-              styles.sheetContainer,
-              {
-                backgroundColor: colors.bg.surfaceElevated,
-                borderTopLeftRadius: radius.xl,
-                borderTopRightRadius: radius.xl,
-                paddingHorizontal: space.md,
-                paddingTop: space.sm,
-                paddingBottom: Math.max(insets.bottom, space.md),
-                gap: space.sm,
-              },
-            ]}>
-            <View
-              style={[
-                styles.sheetHandle,
-                { backgroundColor: colors.border.subtle, borderRadius: radius.full },
-              ]}
-            />
-            <View style={styles.rowBetween}>
-              <Text style={[type.title, { color: colors.text.primary }]}>
-                選擇綁定信用卡
-              </Text>
-              <Pressable
-                onPress={() => setCardSheetOpen(false)}
-                hitSlop={8}
-                style={styles.sheetCloseBtn}>
-                <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
-              </Pressable>
-            </View>
+        onClose={() => setCardSheetOpen(false)}
+        avoidKeyboard
+        header={
+          <View style={styles.rowBetween}>
+            <Text style={[type.title, { color: colors.text.primary }]}>
+              選擇綁定信用卡
+            </Text>
+            <Pressable
+              onPress={() => setCardSheetOpen(false)}
+              hitSlop={8}
+              style={styles.sheetCloseBtn}>
+              <X size={iconSize.md} color={colors.text.secondary} strokeWidth={strokeWidth} />
+            </Pressable>
+          </View>
+        }>
 
             <View
               style={[
@@ -1816,9 +1814,7 @@ export default function PromoEditorModal() {
                 );
               })}
             </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </DismissibleBottomSheet>
     </KeyboardAvoidingView>
   );
 }

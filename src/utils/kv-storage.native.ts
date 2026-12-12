@@ -12,14 +12,14 @@ export const kvStorage = {
     try {
       globalThis.localStorage.setItem(key, value);
     } catch {
-      // Ignore storage write errors
+
     }
   },
   removeItem(key: string): void {
     try {
       globalThis.localStorage.removeItem(key);
     } catch {
-      // Ignore storage remove errors
+
     }
   },
 };

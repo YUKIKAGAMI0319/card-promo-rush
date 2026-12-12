@@ -1,11 +1,5 @@
 import type { PromoQuickTemplate, PromoTemplatesCatalog } from '@/utils/seed-data';
 
-/**
- * Default GitHub Pages static JSON feed URL.
- * Once you push this repository to GitHub and enable Pages, set your URL here
- * (e.g. 'https://<username>.github.io/<repo>/popular-promo-templates.json')
- * or configure it directly inside the App's「搜尋已登錄卡片活動」screen.
- */
 export const DEFAULT_REMOTE_TEMPLATES_URL =
   'https://yukikagami0319.github.io/card-promo-rush/popular-promo-templates.json';
 
@@ -155,7 +149,6 @@ export async function fetchRemotePromoTemplatesAsync(
   const primary = await fetchSingleFeedUrlAsync(trimmed);
   if (primary.ok) return primary;
 
-  // Seamless fallback to GitHub Raw feed if GitHub Pages is rebuilding or temporarily 404
   if (trimmed === DEFAULT_REMOTE_TEMPLATES_URL && FALLBACK_REMOTE_TEMPLATES_URL) {
     const fallback = await fetchSingleFeedUrlAsync(FALLBACK_REMOTE_TEMPLATES_URL);
     if (fallback.ok) return fallback;

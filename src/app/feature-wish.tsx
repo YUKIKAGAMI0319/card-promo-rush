@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { Lightbulb, Mail, Send, Trash2 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import { AppCard } from '@/components/app-card';
 import { useDesignSystem } from '@/constants/design-system';
 import { usePromoStore } from '@/store/promo-store';
 import { LEGAL_URLS } from '@/utils/bank-catalog';
+import { safeGoBack } from '@/utils/navigation';
 
 const WISH_CATEGORIES = [
   '新增銀行 / 卡別',
@@ -69,7 +70,7 @@ export default function FeatureWishModal() {
           title: '功能許願',
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => safeGoBack('/settings')}
               hitSlop={8}
               style={styles.headerAction}>
               <Text style={[type.body, { color: colors.text.secondary, fontWeight: '500' }]}>

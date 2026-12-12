@@ -19,10 +19,6 @@ export function getDaysInMonth(year: number, monthIndex0: number): number {
   return new Date(year, monthIndex0 + 1, 0).getDate();
 }
 
-/**
- * Returns sorted, unique days of the month (1..31) for a monthly promo,
- * supporting both multi-day (`daysOfMonth: [1, 11, 21]`) and legacy single-day (`dayOfMonth`).
- */
 export function getMonthlyDays(promo: Pick<PromoEvent, 'dayOfMonth' | 'daysOfMonth'>): number[] {
   const raw =
     promo.daysOfMonth && promo.daysOfMonth.length > 0
@@ -33,13 +29,9 @@ export function getMonthlyDays(promo: Pick<PromoEvent, 'dayOfMonth' | 'daysOfMon
   return valid.length > 0 ? valid : [1];
 }
 
-/**
- * Computes ISO week number & year for weekly period keys (e.g. '2026-W49').
- * Week starts on Monday per ISO-8601 so a weekly promo has one stable key per week.
- */
 export function getIsoWeekYearAndNumber(date: Date): { weekYear: number; weekNumber: number } {
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const dayNr = (target.getDay() + 6) % 7; // Mon=0 .. Sun=6
+  const dayNr = (target.getDay() + 6) % 7;
   target.setDate(target.getDate() - dayNr + 3);
   const firstThursday = new Date(target.getFullYear(), 0, 4);
   const firstDayNr = (firstThursday.getDay() + 6) % 7;
@@ -48,9 +40,6 @@ export function getIsoWeekYearAndNumber(date: Date): { weekYear: number; weekNum
   return { weekYear: target.getFullYear(), weekNumber };
 }
 
-/**
- * Generates the period key corresponding to a reference date for a promo.
- */
 export function getPeriodKey(promo: PromoEvent, date: Date): string {
   if (promo.scheduleType === 'monthly') {
     return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
@@ -77,9 +66,6 @@ export function isRegisteredForPeriod(promo: PromoEvent, periodKey: string): boo
   return promo.registrations.some((r) => r.periodKey === periodKey);
 }
 
-/**
- * Calculates single-card annual ('yearly') or campaign-wide ('total') quota usage.
- */
 export function getQuotaStatus(
   promo: PromoEvent,
   targetYear: number = new Date().getFullYear()
@@ -149,10 +135,6 @@ function parseOnceDate(onceDate: string | undefined, hour: number, minute: numbe
   return dt;
 }
 
-/**
- * Computes the next `count` upcoming event occurrences after `fromDate`,
- * respecting short months, already-registered periods, and exhausted annual/total quotas.
- */
 export function getUpcomingOccurrences(
   promo: PromoEvent,
   fromDate: Date = new Date(),
@@ -176,7 +158,6 @@ export function getUpcomingOccurrences(
     let cursorYear = fromDate.getFullYear();
     let cursorMonth = fromDate.getMonth();
 
-    // Search up to 26 months ahead so even if current year's quota is full, next Jan is found!
     for (let i = 0; i < 26 && results.length < count; i++) {
       const daysInThisMonth = getDaysInMonth(cursorYear, cursorMonth);
       const clampedUniqueDays = [
@@ -213,7 +194,6 @@ export function getUpcomingOccurrences(
     return results;
   }
 
-  // Weekly schedule
   const targetDow = Math.min(6, Math.max(0, promo.dayOfWeek ?? 1));
   const startDay = new Date(
     fromDate.getFullYear(),
@@ -255,11 +235,6 @@ export interface ActiveRushState {
   elapsedMinutes: number;
 }
 
-/**
- * Checks if `now` is within the 60-minute "Golden Rush Window" right after a scheduled start time,
- * AND the promo has not yet been marked as registered for that period or exhausted its quota.
- * Prevents a 09:00 promo from disappearing to "Next month" at 09:00:02 while the user is rushing!
- */
 export function getActiveRushWindow(
   promo: PromoEvent,
   now: Date = new Date(),
@@ -275,7 +250,7 @@ export function getActiveRushWindow(
     candidateStart = parseOnceDate(promo.onceDate, promo.hour, promo.minute);
   } else if (promo.scheduleType === 'monthly') {
     const desiredDays = getMonthlyDays(promo);
-    // Check today's month and previous day's month (in case 23:30 promo crosses midnight into 00:15)
+
     for (const dayShift of [0, -1]) {
       const probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayShift);
       const maxDay = getDaysInMonth(probe.getFullYear(), probe.getMonth());
@@ -299,7 +274,7 @@ export function getActiveRushWindow(
       if (candidateStart) break;
     }
   } else {
-    // Weekly: check today and yesterday
+
     const targetDow = Math.min(6, Math.max(0, promo.dayOfWeek ?? 1));
     for (const dayShift of [0, -1]) {
       const probe = new Date(
@@ -414,10 +389,6 @@ export function getCountdownParts(targetDate: Date, now: Date = new Date()): Cou
   };
 }
 
-/**
- * Builds the exact rolling schedule of local push notifications across all enabled promos,
- * prioritizing the soonest triggers within iOS's 64-notification system limit.
- */
 export function buildNotificationPlan(
   promos: PromoEvent[],
   cards: CreditCard[],
@@ -439,9 +410,8 @@ export function buildNotificationPlan(
     const rawOffsets =
       promo.reminderOffsets.length > 0
         ? [...new Set(promo.reminderOffsets)].sort((a, b) => b - a)
-        : [10, 0];
+        : [5, 3, 1];
 
-    // If Free tier caps offsets per promo (e.g. 2), keep the 2 closest-to-start alerts (e.g. [10, 0] or [5, 0])
     const offsets =
       maxOffsetsPerPromo && rawOffsets.length > maxOffsetsPerPromo
         ? rawOffsets.slice(rawOffsets.length - maxOffsetsPerPromo)

@@ -49,9 +49,9 @@ export type QuotaLimitType = 'unlimited' | 'yearly' | 'total';
 
 export interface RegistrationRecord {
   id: string;
-  /** Period identifier, e.g. '2026-12', '2026-W49', 'once:2026-12-12', or 'manual-2026-...' */
+
   periodKey: string;
-  /** Calendar year used for per-card annual quota tracking (e.g. 2026) */
+
   year: number;
   registeredAt: string;
   note?: string;
@@ -65,29 +65,29 @@ export interface PromoEvent {
   rewardSummary: string;
   registrationUrl?: string;
   scheduleType: ScheduleType;
-  /** Primary day 1..31 when scheduleType === 'monthly' (kept for backward compatibility) */
+
   dayOfMonth?: number;
-  /** Multiple days 1..31 in a month, e.g. [1, 11, 21] for JCB 3-wave monthly registration */
+
   daysOfMonth?: number[];
-  /** 0 (Sun) .. 6 (Sat) when scheduleType === 'weekly' */
+
   dayOfWeek?: number;
-  /** 'YYYY-MM-DD' when scheduleType === 'once' */
+
   onceDate?: string;
-  /** 0..23 */
+
   hour: number;
-  /** 0..59 */
+
   minute: number;
-  /** Minutes before event to send notification, e.g. [30, 10, 5, 1, 0] */
+
   reminderOffsets: number[];
-  /** Per-card registration quota rule */
+
   quotaType: QuotaLimitType;
-  /** Maximum allowed registrations per year ('yearly') or across campaign ('total') */
+
   maxQuota?: number;
-  /** Historical registration records */
+
   registrations: RegistrationRecord[];
-  /** Whether push reminders are active */
+
   enabled: boolean;
-  /** Optional text (e.g. ID note / promo code / card memo) for 1-tap copy before registration */
+
   quickCopyText?: string;
   notes?: string;
   createdAt: string;

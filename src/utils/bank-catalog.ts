@@ -18,6 +18,8 @@ export const LEGAL_URLS = {
   iosTerms: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
   androidTerms: 'https://play.google.com/about/play-terms/',
   supportEmail: 'support@cardpromorush.app',
+  lineOfficialId: '@933koaib',
+  lineOfficialUrl: 'https://lin.ee/teimDmy',
 } as const;
 
 const RAW_TAIWAN_BANK_CATALOG: BankCatalogEntry[] = [
@@ -269,7 +271,13 @@ const RAW_TAIWAN_BANK_CATALOG: BankCatalogEntry[] = [
       { id: 'skbank-skm', cardName: '新光新光三越聯名卡', networks: ['VISA', 'Mastercard', 'JCB'], defaultTheme: 'crimson' },
       { id: 'skbank-eda', cardName: '新光義大世界聯名卡', networks: ['VISA'], defaultTheme: 'violet' },
       { id: 'skbank-jal', cardName: '新光日本航空聯名卡', networks: ['JCB', 'VISA'], defaultTheme: 'crimson' },
-      { id: 'skbank-cpc', cardName: '新光中油聯名卡', networks: ['VISA'], defaultTheme: 'ocean' },
+      {
+        id: 'skbank-cpc',
+        cardName: '新光加油卡',
+        networks: ['VISA'],
+        defaultTheme: 'ocean',
+        highlight: '舊卡友加油與一般消費享 0.3% 加油金無上限（已停發）',
+      },
       { id: 'skbank-infinite', cardName: '新光無限卡', networks: ['VISA'], defaultTheme: 'midnight' },
       { id: 'skbank-dingzuan', cardName: '新光鼎鑽財富無限卡', networks: ['VISA'], defaultTheme: 'gold' },
     ],
@@ -556,7 +564,6 @@ const RAW_TAIWAN_BANK_CATALOG: BankCatalogEntry[] = [
   },
 ];
 
-/** Strictly sorted ascending by Taiwan numeric bank code (004 -> 005 -> ... -> 822 -> 952) */
 export const TAIWAN_BANK_CATALOG: BankCatalogEntry[] = [...RAW_TAIWAN_BANK_CATALOG].sort(
   (a, b) => Number(a.bankCode) - Number(b.bankCode)
 );

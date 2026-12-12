@@ -10,27 +10,22 @@ export interface SubscriptionState {
   isTrialActive?: boolean;
   activatedAt?: string;
   expiresAt?: string;
-  /** Remaining new-user trial days stacked onto a paid subscription */
+
   stackedTrialDays?: number;
-  /** Original StoreKit transaction ID for server-side renewal tracking (App Store Server Notifications V2 / RevenueCat) */
+
   originalTransactionId?: string;
-  /** Storefront country code where subscription was purchased (e.g. 'TWN') */
+
   storefront?: string;
-  /** Last timestamp when entitlement was verified against the purchasing Apple ID */
+
   entitlementVerifiedAt?: string;
-  /** True when current App Store account differs from purchasing Apple ID (e.g. switched from TW to JP store) */
+
   storeAccountMismatch?: boolean;
-  /** Grace period end ISO timestamp to prevent accidental downgrade while on another region's Apple ID */
+
   graceUntil?: string;
 }
 
 export const CROSS_REGION_GRACE_DAYS = 7;
 
-/**
- * Freemium Tier Boundaries ("Balanced Sweet Spot")
- * - Enough for a casual 2-3 card user to genuinely rely on the app
- * - Clear upgrade value for multi-card hunters (4+ cards, 3+ multi-stage alarms, multi-card annual quotas, .ics & quick-copy)
- */
 export const FREE_TIER_LIMITS = {
   maxCards: 3,
   maxPromos: 5,
@@ -165,19 +160,11 @@ function getCreatedTimeMs(iso?: string): number {
   return Number.isFinite(ms) ? ms : 0;
 }
 
-/**
- * Enforces all Free-tier limits when unsubscribing or when a Pro subscription expires:
- * 1. Keeps only the earliest `maxCards` (3) registered credit cards; removes the rest.
- * 2. Resets Pro-only card themes (`gold`, `violet`, `titanium`) back to `'ocean'`.
- * 3. Removes promos bound to removed cards and keeps only the earliest `maxPromos` (5) promos.
- * 4. Caps each promo's reminder offsets to the closest `maxReminderOffsetsPerPromo` (2) alerts.
- * 5. Keeps quota tracking on at most the earliest `maxQuotaTrackedPromos` (1) promo; resets others to `'unlimited'`.
- */
 export function enforceFreeTierLimitsOnDowngrade(
   cards: CreditCard[],
   promos: PromoEvent[]
 ): DowngradeEnforcementResult {
-  // 1. Sort cards by earliest createdAt ascending and keep the earliest 3
+
   const cardsOldestFirst = [...cards].sort(
     (a, b) => getCreatedTimeMs(a.createdAt) - getCreatedTimeMs(b.createdAt)
   );
@@ -197,7 +184,6 @@ export function enforceFreeTierLimitsOnDowngrade(
     });
   const removedCardCount = cards.length - nextCards.length;
 
-  // 2. Keep only promos bound to kept cards, then keep earliest 5 by createdAt
   const validCardPromos = promos.filter((p) => keptCardIds.has(p.cardId));
   const promosOldestFirst = [...validCardPromos].sort(
     (a, b) => getCreatedTimeMs(a.createdAt) - getCreatedTimeMs(b.createdAt)
@@ -206,7 +192,6 @@ export function enforceFreeTierLimitsOnDowngrade(
     promosOldestFirst.slice(0, FREE_TIER_LIMITS.maxPromos).map((p) => p.id)
   );
 
-  // Determine which single earliest quota-tracked promo is allowed to retain quota tracking
   const allowedQuotaPromoIds = new Set(
     promosOldestFirst
       .filter(
@@ -246,7 +231,7 @@ export function enforceFreeTierLimitsOnDowngrade(
 
       return {
         ...p,
-        reminderOffsets: nextOffsets.length > 0 ? nextOffsets : [10, 0],
+        reminderOffsets: nextOffsets.length > 0 ? nextOffsets : [3, 1],
         quotaType: nextQuotaType,
         maxQuota: nextMaxQuota,
       };
@@ -267,9 +252,6 @@ export function enforceFreeTierLimitsOnDowngrade(
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/**
- * Grants new users an automatic 14-day free Pro trial on first app launch.
- */
 export function createNewUserTrialSubscription(
   now: Date = new Date()
 ): SubscriptionState {
@@ -285,9 +267,6 @@ export function createNewUserTrialSubscription(
   };
 }
 
-/**
- * Returns remaining whole days of an active new-user 14-day free Pro trial (0 if not in trial or expired).
- */
 export function getRemainingTrialDays(
   sub: SubscriptionState,
   now: Date = new Date()
@@ -298,11 +277,6 @@ export function getRemainingTrialDays(
   return Math.ceil(remainingMs / MS_PER_DAY);
 }
 
-/**
- * Computes the next paid subscription state when subscribing to Pro Monthly / Yearly.
- * If the user is within their 14-day new-user free Pro trial, the remaining trial duration
- * is automatically preserved and stacked on top of the paid subscription period!
- */
 export function computeStackedSubscription(
   currentSub: SubscriptionState,
   planId: 'pro_monthly' | 'pro_yearly',
@@ -320,7 +294,6 @@ export function computeStackedSubscription(
     ? Math.ceil((currentExpiresMs - nowMs) / MS_PER_DAY)
     : 0;
 
-  // Start paid duration AFTER remaining trial time so zero free days are lost
   const baseDate = hasActiveTrialTime ? new Date(currentExpiresMs) : new Date(nowMs);
   const nextExpires = new Date(baseDate.getTime());
   if (planId === 'pro_yearly') {
@@ -354,13 +327,6 @@ export interface SubscriptionEvaluation {
   graceDaysLeft: number;
 }
 
-/**
- * Evaluates subscription validity with cross-region Apple ID protection:
- * - While `now < expiresAt`, Pro stays active even if the user switched App Store to another region (e.g. JP).
- * - For local `new_user_trial`, once `now >= expiresAt`, it expires immediately and enforces Free limits.
- * - For paid plans (`pro_monthly` / `pro_yearly`), if `now >= expiresAt`, a 7-day cross-region grace window
- *   protects users signed into another region's Apple ID from accidental card deletion.
- */
 export function evaluateSubscriptionStatus(
   sub: SubscriptionState,
   now: Date = new Date()
@@ -385,7 +351,6 @@ export function evaluateSubscriptionStatus(
     };
   }
 
-  // Local 14-day new-user free trial expires cleanly without StoreKit cross-region grace
   if (sub.planId === 'new_user_trial') {
     return {
       status: 'expired',
@@ -417,11 +382,6 @@ export function evaluateSubscriptionStatus(
   };
 }
 
-/**
- * Safe handler for when StoreKit / RevenueCat returns empty entitlements on launch
- * (a classic false-negative when a TW subscriber is currently signed into a JP App Store ID).
- * Preserves Pro & sets a 7-day cross-region grace period instead of immediately downgrading.
- */
 export function handleStoreKitEmptyEntitlement(
   currentSub: SubscriptionState,
   now: Date = new Date()
@@ -456,10 +416,6 @@ export interface RestorePurchaseResult {
   message: string;
 }
 
-/**
- * Attempts to restore a paid Pro subscription from either the active state
- * (clearing cross-region mismatch flags) or an archived valid purchase receipt.
- */
 export function attemptRestoreSubscription(
   currentSub: SubscriptionState,
   archivedReceipt: SubscriptionState | null,
@@ -473,7 +429,6 @@ export function attemptRestoreSubscription(
         (sub.planId === 'pro_monthly' || sub.planId === 'pro_yearly')
     );
 
-  // Case 1: Already on a valid paid Pro plan -> refresh verification & clear cross-region mismatch
   if (isPaidPlan(currentSub)) {
     const evalCurrent = evaluateSubscriptionStatus(currentSub, now);
     if (evalCurrent.isProEffective) {
@@ -494,7 +449,6 @@ export function attemptRestoreSubscription(
     }
   }
 
-  // Case 2: Currently Free or Trial, but a valid unexpired paid receipt exists -> restore it!
   if (isPaidPlan(archivedReceipt)) {
     const expiresMs = archivedReceipt.expiresAt
       ? Date.parse(archivedReceipt.expiresAt)
@@ -520,7 +474,6 @@ export function attemptRestoreSubscription(
     }
   }
 
-  // Case 3: No valid paid receipt found
   return {
     restored: false,
     subscription: currentSub,

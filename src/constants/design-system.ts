@@ -53,28 +53,79 @@ export interface AppColorPreset {
 }
 
 const SHARED_STATUS_LIGHT = {
-  success: '#2E8B57',
-  successSoft: '#E7F5ED',
-  warning: '#D97706',
-  warningSoft: '#FEF3C7',
+  success: '#1E7A46',
+  successSoft: '#D1F2DF',
+  warning: '#B45309',
+  warningSoft: '#FDE8B4',
   error: '#C93B2B',
-  errorSoft: '#FDECEC',
+  errorSoft: '#FDE2E2',
 };
 
 const SHARED_STATUS_DARK = {
   success: '#4ADE80',
-  successSoft: '#143325',
+  successSoft: '#163D2B',
   warning: '#FBBF24',
-  warningSoft: '#3A2B12',
+  warningSoft: '#423010',
   error: '#F87171',
-  errorSoft: '#3B1A1A',
+  errorSoft: '#451C1C',
 };
 
 export const APP_COLOR_PRESETS: Record<AppColorPresetId, AppColorPreset> = {
+  ocean: {
+    id: 'ocean',
+    name: '海鹽霧藍',
+    description: '預設清爽理性的莫蘭迪灰藍風格',
+    previewPrimary: '#4A6FA5',
+    previewSoft: '#DCE9FA',
+    light: {
+      bg: {
+        canvas: '#FCFDFF',
+        surface: '#F3F6FA',
+        surfaceElevated: '#FFFFFF',
+        surfaceSubtle: '#E8EFF7',
+      },
+      text: {
+        primary: '#1A2230',
+        secondary: '#647084',
+        tertiary: '#95A0B2',
+      },
+      brand: {
+        primary: '#4A6FA5',
+        onPrimary: '#FFFFFF',
+        soft: '#DCE9FA',
+        onSoft: '#243C61',
+        heroPill: 'rgba(255, 255, 255, 0.22)',
+      },
+      border: { subtle: '#DCE6F2' },
+      status: SHARED_STATUS_LIGHT,
+    },
+    dark: {
+      bg: {
+        canvas: '#10141C',
+        surface: '#1A202C',
+        surfaceElevated: '#222A3A',
+        surfaceSubtle: '#253042',
+      },
+      text: {
+        primary: '#F1F5FB',
+        secondary: '#9EAAC0',
+        tertiary: '#68758C',
+      },
+      brand: {
+        primary: '#6B93CC',
+        onPrimary: '#FFFFFF',
+        soft: '#273A57',
+        onSoft: '#DCEBFF',
+        heroPill: 'rgba(255, 255, 255, 0.18)',
+      },
+      border: { subtle: '#2B364A' },
+      status: SHARED_STATUS_DARK,
+    },
+  },
   lavender: {
     id: 'lavender',
     name: '柔霧薰衣草紫',
-    description: '預設溫潤紫白與鳶尾紫主調',
+    description: '溫潤紫白與鳶尾紫主調',
     previewPrimary: '#6E5F93',
     previewSoft: '#E4DCFA',
     light: {
@@ -119,57 +170,6 @@ export const APP_COLOR_PRESETS: Record<AppColorPresetId, AppColorPreset> = {
         heroPill: 'rgba(255, 255, 255, 0.18)',
       },
       border: { subtle: '#2F2A3E' },
-      status: SHARED_STATUS_DARK,
-    },
-  },
-  ocean: {
-    id: 'ocean',
-    name: '海鹽霧藍',
-    description: '清爽理性的莫蘭迪灰藍風格',
-    previewPrimary: '#4A6FA5',
-    previewSoft: '#DCE9FA',
-    light: {
-      bg: {
-        canvas: '#FCFDFF',
-        surface: '#F3F6FA',
-        surfaceElevated: '#FFFFFF',
-        surfaceSubtle: '#E8EFF7',
-      },
-      text: {
-        primary: '#1A2230',
-        secondary: '#647084',
-        tertiary: '#95A0B2',
-      },
-      brand: {
-        primary: '#4A6FA5',
-        onPrimary: '#FFFFFF',
-        soft: '#DCE9FA',
-        onSoft: '#243C61',
-        heroPill: 'rgba(255, 255, 255, 0.22)',
-      },
-      border: { subtle: '#E4ECF5' },
-      status: SHARED_STATUS_LIGHT,
-    },
-    dark: {
-      bg: {
-        canvas: '#10141C',
-        surface: '#1A202C',
-        surfaceElevated: '#222A3A',
-        surfaceSubtle: '#253042',
-      },
-      text: {
-        primary: '#F1F5FB',
-        secondary: '#9EAAC0',
-        tertiary: '#68758C',
-      },
-      brand: {
-        primary: '#6B93CC',
-        onPrimary: '#FFFFFF',
-        soft: '#273A57',
-        onSoft: '#DCEBFF',
-        heroPill: 'rgba(255, 255, 255, 0.18)',
-      },
-      border: { subtle: '#2B364A' },
       status: SHARED_STATUS_DARK,
     },
   },
@@ -408,7 +408,7 @@ interface DesignSystemContextValue {
 }
 
 const DesignSystemContext = createContext<DesignSystemContextValue>({
-  colorPresetId: 'lavender',
+  colorPresetId: 'ocean',
   appearanceMode: 'system',
   setColorPresetId: () => {},
   setAppearanceMode: () => {},
@@ -417,7 +417,7 @@ const DesignSystemContext = createContext<DesignSystemContextValue>({
 export function DesignSystemProvider({ children }: { children: React.ReactNode }) {
   const [colorPresetId, setColorPresetIdState] = useState<AppColorPresetId>(() => {
     const savedPreset = kvStorage.getItem(STORAGE_KEY_COLOR_PRESET) as AppColorPresetId | null;
-    return savedPreset && savedPreset in APP_COLOR_PRESETS ? savedPreset : 'lavender';
+    return savedPreset && savedPreset in APP_COLOR_PRESETS ? savedPreset : 'ocean';
   });
   const [appearanceMode, setAppearanceModeState] = useState<AppearanceMode>(() => {
     const savedMode = kvStorage.getItem(STORAGE_KEY_APPEARANCE) as AppearanceMode | null;
@@ -458,7 +458,7 @@ export function useDesignSystem() {
     appearanceMode === 'dark' ||
     (appearanceMode === 'system' && systemScheme === 'dark');
 
-  const preset = APP_COLOR_PRESETS[colorPresetId] ?? APP_COLOR_PRESETS.lavender;
+  const preset = APP_COLOR_PRESETS[colorPresetId] ?? APP_COLOR_PRESETS.ocean;
   const colors = isDark ? preset.dark : preset.light;
 
   return {

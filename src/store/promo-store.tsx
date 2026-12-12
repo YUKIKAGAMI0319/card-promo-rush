@@ -121,8 +121,11 @@ interface PromoStoreContextValue {
   restorePurchases: () => RestorePurchaseResult;
   downgradeToFreePreview: () => void;
   addCard: (input: NewCardInput) => CreditCard;
+  addCardsBatch: (inputs: NewCardInput[]) => number;
   updateCard: (id: string, input: Partial<NewCardInput>) => void;
   deleteCard: (id: string) => void;
+  clearAllCards: () => void;
+  clearAllPromos: () => void;
   reorderCards: (fromIndex: number, toIndex: number) => void;
   addFeatureWish: (category: string, content: string) => void;
   deleteFeatureWish: (id: string) => void;
@@ -346,7 +349,7 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
         now
       );
       setSubscription(nextSub);
-      // Archive valid paid receipt separately so "Restore Purchases" works even after downgrading/previewing Free
+
       kvStorage.setItem(STORAGE_KEY_PURCHASE_RECEIPT, JSON.stringify(nextSub));
 
       const planLabel = planId === 'pro_yearly' ? 'Pro 年訂方案' : 'Pro 月訂方案';
@@ -437,6 +440,62 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
     },
     [showToast]
   );
+
+  const addCardsBatch = useCallback(
+    (inputs: NewCardInput[]): number => {
+      let addedCount = 0;
+      const nowIso = new Date().toISOString();
+      setCards((prev) => {
+        const existingKeys = new Set(
+          prev.map(
+            (c) => `${c.bankName.trim()}::${c.cardName.trim()}::${c.network ?? ''}`
+          )
+        );
+        const toAdd: CreditCard[] = [];
+        for (const input of inputs) {
+          const bankName = input.bankName.trim() || '發卡銀行';
+          const cardName = input.cardName.trim() || '我的信用卡';
+          const key = `${bankName}::${cardName}::${input.network ?? ''}`;
+          if (existingKeys.has(key)) continue;
+          existingKeys.add(key);
+          toAdd.push({
+            id: makeId('card'),
+            bankName,
+            cardName,
+            network: input.network,
+            lastFour: input.lastFour?.trim() || undefined,
+            theme: input.theme,
+            note: input.note?.trim() || undefined,
+            createdAt: nowIso,
+          });
+        }
+        addedCount = toAdd.length;
+        if (toAdd.length === 0) return prev;
+        return [...prev, ...toAdd];
+      });
+      if (addedCount > 0) {
+        triggerHaptic('success');
+        showToast(`已一次加入 ${addedCount} 張信用卡`);
+      } else {
+        showToast('所有卡片皆已在您的卡夾中', 'info');
+      }
+      return addedCount;
+    },
+    [showToast]
+  );
+
+  const clearAllCards = useCallback(() => {
+    triggerHaptic('warning');
+    setCards([]);
+    setPromos([]);
+    showToast('已移除所有信用卡與綁定活動', 'warning');
+  }, [showToast]);
+
+  const clearAllPromos = useCallback(() => {
+    triggerHaptic('warning');
+    setPromos([]);
+    showToast('已清空所有搶登錄活動', 'warning');
+  }, [showToast]);
 
   const updateCard = useCallback(
     (id: string, input: Partial<NewCardInput>) => {
@@ -558,7 +617,7 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
         reminderOffsets:
           input.reminderOffsets.length > 0
             ? [...new Set(input.reminderOffsets)].sort((a, b) => b - a)
-            : [10, 0],
+            : [5, 3, 1],
         quotaType: input.quotaType,
         maxQuota: input.quotaType === 'unlimited' ? undefined : (input.maxQuota ?? 3),
         registrations: backfillRecords,
@@ -918,7 +977,7 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
 
       const res = await fetchRemotePromoTemplatesAsync(targetUrl);
       if (!res.ok) {
-        // Silently fall back to local bundled/cached templates for a seamless user experience
+
         return {
           ok: true,
           fromRemote: false,
@@ -945,7 +1004,6 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
     [remoteTemplatesUrl, promoTemplates.length, promoTemplatesUpdatedAt, showToast]
   );
 
-  // Silently fetch latest promo templates from GitHub Pages once on app startup
   const didInitialRemoteSyncRef = useRef(false);
   useEffect(() => {
     if (!isHydrated || didInitialRemoteSyncRef.current) return;
@@ -984,8 +1042,11 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
       restorePurchases,
       downgradeToFreePreview,
       addCard,
+      addCardsBatch,
       updateCard,
       deleteCard,
+      clearAllCards,
+      clearAllPromos,
       reorderCards,
       addFeatureWish,
       deleteFeatureWish,
@@ -1028,8 +1089,11 @@ export function PromoStoreProvider({ children }: { children: React.ReactNode }) 
       restorePurchases,
       downgradeToFreePreview,
       addCard,
+      addCardsBatch,
       updateCard,
       deleteCard,
+      clearAllCards,
+      clearAllPromos,
       reorderCards,
       addFeatureWish,
       deleteFeatureWish,

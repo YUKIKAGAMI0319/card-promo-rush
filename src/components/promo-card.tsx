@@ -65,7 +65,7 @@ export function PromoCard({
   return (
     <AppCard padding="none" style={styles.card}>
       <Pressable onPress={onPressEdit} style={{ padding: space.md, gap: space.md }}>
-        {/* Level 1: Left Circular Icon Well + Title & Card Info + Right Switch */}
+
         <View style={[styles.topRow, { gap: space.md }]}>
           <View
             style={[
@@ -115,7 +115,6 @@ export function PromoCard({
           />
         </View>
 
-        {/* Level 2: Schedule & Countdown Status Row */}
         <View style={[styles.metaRow, { gap: space.sm }]}>
           <View
             style={[
@@ -198,11 +197,10 @@ export function PromoCard({
           ) : null}
         </View>
 
-        {/* Level 3: Reminder offsets + Optional Annual Quota Bar */}
         <View style={[styles.offsetsRow, { gap: space.xs }]}>
           <Bell size={14} color={colors.text.tertiary} strokeWidth={strokeWidth} />
           <Text style={[type.micro, { color: colors.text.secondary }]}>
-            {(promo.reminderOffsets.length > 0 ? promo.reminderOffsets : [10, 0])
+            {(promo.reminderOffsets.length > 0 ? promo.reminderOffsets : [5, 3, 1])
               .map(formatOffsetLabel)
               .join(' · ')}
           </Text>
@@ -283,7 +281,6 @@ export function PromoCard({
         ) : null}
       </Pressable>
 
-      {/* Action Footer */}
       <View
         style={[
           styles.actionBar,

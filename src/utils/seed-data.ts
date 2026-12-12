@@ -130,6 +130,8 @@ export const TAIWAN_BANKS = [
   '華南銀行',
 ] as const;
 
+export const DEFAULT_REMINDER_OFFSETS: number[] = [5, 3, 1];
+
 export const REMINDER_OFFSET_OPTIONS: { value: number; label: string }[] = [
   { value: 60, label: '前 60 分鐘' },
   { value: 30, label: '前 30 分鐘' },
@@ -158,7 +160,7 @@ export interface PromoQuickTemplate {
   id: string;
   bankName?: string;
   requiredNetwork?: CardNetwork;
-  /** 指定適用卡種關鍵字（未填代表該銀行全卡適用；有填時僅該銀行符合卡名的卡片才會顯示此優惠） */
+
   cardKeywords?: string[];
   tag: string;
   title: string;
@@ -244,7 +246,7 @@ export function createDemoData(now: Date = new Date()): {
       daysOfMonth: [1, 11, 21],
       hour: 9,
       minute: 0,
-      reminderOffsets: [10, 0],
+      reminderOffsets: [5, 3, 1],
       quotaType: 'yearly',
       maxQuota: 3,
       registrations: [
@@ -278,7 +280,7 @@ export function createDemoData(now: Date = new Date()): {
       dayOfMonth: upcomingMonthlyDay,
       hour: 10,
       minute: 0,
-      reminderOffsets: [10, 0],
+      reminderOffsets: [5, 3, 1],
       quotaType: 'unlimited',
       registrations: [],
       enabled: true,
@@ -293,10 +295,10 @@ export function createDemoData(now: Date = new Date()): {
       rewardSummary: '每週三 10:00 限量領取蝦皮 & Uber Eats 加碼回饋券',
       registrationUrl: 'https://www.cathaybk.com.tw/cathaybk/personal/product/credit-card/cards/cube/',
       scheduleType: 'weekly',
-      dayOfWeek: 3, // Wednesday
+      dayOfWeek: 3,
       hour: 10,
       minute: 0,
-      reminderOffsets: [10, 0],
+      reminderOffsets: [5, 3, 1],
       quotaType: 'unlimited',
       registrations: [],
       enabled: true,
