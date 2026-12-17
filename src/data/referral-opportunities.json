@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "opportunities": [
     {
       "id": "mgm-sinopac-2026q4",
@@ -16,7 +16,7 @@
       "id": "mgm-esun-unicard-2026q4",
       "bankName": "玉山銀行",
       "cardName": "玉山 Unicard",
-      "referrerReward": "推薦新戶核卡首刷享玉山 e point 推薦禮",
+      "referrerReward": "推薦新戶核卡首刷享玉山 e point 推薦禮（Unicard 專屬推薦專案至 2026/12/31；U Bear / 熊本熊 Switch 2 專案已於 11/30 截止）",
       "refereeReward": "新戶申辦享專屬首刷玉山 e point 加碼",
       "validUntil": "2026-12-31",
       "sourceUrl": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
@@ -26,8 +26,8 @@
       "id": "mgm-cathay-cube-2026q4",
       "bankName": "國泰世華",
       "cardName": "國泰 CUBE 卡",
-      "referrerReward": "推薦新戶核卡達標享小樹點（信用卡）回饋",
-      "refereeReward": "新戶核卡完成任務享首刷小樹點",
+      "referrerReward": "成功推薦 1 位新戶申辦 CUBE VISA 卡正卡且達標享 200 點小樹點（信用卡），推薦回饋無上限",
+      "refereeReward": "新戶於 2026/12/31 前核卡且 30 天內任刷 1 筆滿 $888 並登入 CUBE App 同享 200 點小樹點（可疊加首刷禮最高約 $700 價值）",
       "validUntil": "2026-12-31",
       "sourceUrl": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
       "notes": "請於國泰世華 CUBE App 內取得專屬好友推薦連結。"
@@ -50,13 +50,33 @@
       "refereeReward": "新戶首刷享 OPENPOINT 點數好禮",
       "validUntil": "2026-12-31",
       "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index.html",
-      "notes": "可於中信 Home Bank App 產生個人專屬推薦連結（亦適用 LINE Pay 卡）。"
+      "notes": "可於中信 Home Bank App 產生個人專屬推薦連結（另提供中信 LINE Pay 卡與華航聯名卡推薦活動）。"
+    },
+    {
+      "id": "mgm-ctbc-linepay-2026q4",
+      "bankName": "中國信託",
+      "cardName": "中信 LINE Pay 信用卡",
+      "referrerReward": "2026/10/1–12/31 透過卡友專屬推薦連結推薦好友申辦且雙方各任刷 1 筆不限金額消費，贈 LINE POINTS 回饋",
+      "refereeReward": "新戶享 LINE POINTS 300 點＋推薦禮加碼 50 點（舊戶新卡禮 100 點＋推薦禮 50 點）",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://ob.ctbcbank.com/mgm/qrcodeMgm/?MGM=LP2024-1",
+      "notes": "須透過卡友專屬推薦連結線上申辦，且推薦人與被推薦人皆須於 2026/12/31 前以 LINE Pay 卡消費 1 筆。"
+    },
+    {
+      "id": "mgm-ctbc-cal-2026q4",
+      "bankName": "中國信託",
+      "cardName": "中信中華航空聯名卡",
+      "referrerReward": "推薦好友申辦鼎尊無限卡享 3,000 哩、璀璨無限卡享 1,000 哩中華航空哩程（推薦人須持有華航卡並任刷 1 筆）",
+      "refereeReward": "新卡於 2027/1/15 前核卡且 30 天內首刷滿額（含繳年費），鼎尊最優 20,000 哩、璀璨最優 6,000 哩",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/CAL/mgm/index.html",
+      "notes": "活動期間 2026/07/01–2026/12/31，限從未申辦過華航聯名卡正卡之新卡友透過專屬連結申辦。"
     },
     {
       "id": "mgm-ubot-jihe-2026q4",
       "bankName": "聯邦銀行",
       "cardName": "聯邦吉鶴卡",
-      "referrerReward": "透過聯邦官網好友推薦專區成功推薦新戶享刷卡金回饋",
+      "referrerReward": "成功推薦 1 位新戶核卡 30 日內任刷 1 筆一般消費，每卡享 $300 刷卡金（推薦無上限，亦適用賴點卡、M 卡與微風聯名卡）",
       "refereeReward": "新戶核卡首刷滿額享即享券或刷卡金",
       "validUntil": "2026-12-31",
       "sourceUrl": "https://card.ubot.com.tw/",
@@ -126,11 +146,11 @@
       "id": "mgm-fubon-j-2026q4",
       "bankName": "台北富邦",
       "cardName": "富邦 J Cash 卡",
-      "referrerReward": "透過台北富邦專屬推薦碼產生器產出個人連結，成功推薦親友申辦指定信用卡享當期推薦好禮／刷卡金",
-      "refereeReward": "新戶核卡 30 天內達標享 Q4 官方新戶首刷禮（如富邦 J 卡行李箱等，注意避免與外部通路首刷互斥）",
+      "referrerReward": "Q4 揪友辦 J 卡：推薦 1 戶享 $300 即享券，推薦達 2 戶（含）以上升級每戶 $500 即享券（回饋無上限）",
+      "refereeReward": "新戶於 2027/1/15 前核卡，30 天內刷 3 筆各滿 $1,000 且設定自扣／電子帳單並登錄，贈 TRAVEL FOX 25 吋上掀式行李箱",
       "validUntil": "2026-12-31",
-      "sourceUrl": "https://ebank.taipeifubon.com.tw/EXT/common/CAU/Index.faces",
-      "notes": "持卡人可於台北富邦銀行專屬推薦碼產生器製作專屬辦卡連結與 QR Code 分享（亦適用 momo 卡、Costco 聯名卡等）。"
+      "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
+      "notes": "可於台北富邦銀行 LINE 官方帳號「信用卡專區 -> 更多服務/J 卡揪友辦卡」或官網推薦碼產生器取得專屬推薦連結。"
     },
     {
       "id": "mgm-mega-eswipe-2026q4",
