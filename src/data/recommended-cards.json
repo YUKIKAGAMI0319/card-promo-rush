@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "disclosureNote": "透明聲明：本頁部分辦卡連結可能包含開發者推薦碼（合作推廣連結），透過推薦連結申辦不會影響你的核卡條件與官方權益，同時能支持本 App 免費維護與每週更新搶登錄資訊。你亦可隨時改用純官網連結申辦。",
   "cards": [
     {
@@ -51,7 +51,7 @@
       "rewardHeadline": "最高 11%",
       "scenarios": ["一般消費", "超商量販", "網購", "餐飲外送"],
       "highlights": [
-        "統一集團 7-ELEVEN、萬家福、樂家康、康是美、星巴克、博客來最高 11% OPENPOINT（國內 1% 無上限＋集團 +2% 上限 500 點/月＋跨品牌踩點 +4% 上限 500 點/月＋icash Pay +4% 上限 150 點/月；至 2026/12/31）",
+        "2027 年度回饋計畫已公告：統一集團 7-ELEVEN、萬家福、樂家康、康是美、星巴克、博客來最高 11% OPENPOINT（國內 1% 無上限＋集團 +2% 上限 500 點/月＋跨品牌踩點 +4% 上限 500 點/月＋icash Pay +4% 上限 150 點/月）",
         "國外實體商店最高 11%（基本 3% 無上限＋實體加碼 +8% 上限 500 點/月，可刷 NT$6,250）；每月 1 日 icash2.0 自動加值搶登錄 10%"
       ],
       "editorReview": {
@@ -445,17 +445,17 @@
       "rewardHeadline": "最高 5.5%",
       "scenarios": ["電玩", "訂閱", "網購", "一般消費"],
       "highlights": [
-        "Steam、PlayStation、Nintendo、Blizzard、Garena 與指定影音串流最高 5.5% 回饋",
-        "加碼每月上限 NT$300（最高可刷 NT$10,000），適合重度玩家與大額網購"
+        "權益延續至 2027/7/31：Steam、PlayStation、Nintendo、Blizzard、Garena、指定網購與影音串流最高 5.5% 回饋（國內一般 1%、海外 2.5% 無上限）",
+        "指定通路加碼 3% 每月上限 NT$300（最高可刷 NT$10,000），適合重度玩家與大額網購"
       ],
       "editorReview": {
-        "verdict": "重度電玩課金與多平台訂閱族的大額度救星，每月可刷到萬元不爆上限！",
+        "verdict": "已公告完整延續至 2027/7/31 的電玩與多平台網購神卡，每月可刷到萬元不爆上限！",
         "prosTips": [
-          "涵蓋 Steam、PSN、Switch、Blizzard、Garena 及 Netflix、Disney+、Spotify，加碼 3% 月上限 NT$300（可刷滿 NT$10,000），額度是 U Bear 的 10 倍。",
-          "海外直刷平台（如 Steam／Netflix 外幣請款）疊加國外基本回饋最高可衝到 5.5%，扣完 1.5% 手續費仍淨賺 4%。"
+          "涵蓋 Steam、PSN、Switch、Blizzard、Garena、momo、PChome、蝦皮、淘寶、酷澎及 Netflix、Disney+、Spotify，加碼 3% 月上限 NT$300（可刷滿 NT$10,000），額度是 U Bear 的 10 倍。",
+          "海外直刷平台（如 Steam／Netflix 外幣請款）疊加國外基本 2.5% 最高可衝到 5.5%，扣完 1.5% 手續費仍淨賺 4%。"
         ],
         "pitfalls": [
-          "須搭配 LINE Bank 帳戶自動扣繳才享完整加碼權益。",
+          "須搭配 LINE Bank 帳戶自動扣繳才享完整加碼權益；2027/1/1 起聯邦全行信用卡於 TikTok（抖音）交易不列入一般消費（無回饋）。",
           "同樣須避開 Apple／Google Play 商店代扣，直接於遊戲平台官網或主機商店綁卡刷卡才能正確認列。"
         ]
       },
